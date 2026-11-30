@@ -1,309 +1,109 @@
 @import "tailwindcss";
 
-/*
- * Design system Dartfy — "noite neon" (referência: Imagens/Dartfy — splash, logo e mockup)
- *   Fundo quase preto com bokeh de bar; o neon entra como ACENTO (logo, CTA, foco, estados).
- *   A logo vai do azul ao magenta: anil → violeta → neon.
- *
- *   neon     #ff3fd0  magenta da taça (CTA, destaque)
- *   violeta  #a24bff  meio do gradiente
- *   anil     #3d8bff  azul do "d" / links
- *   ciano    #36d6ff  slogan
- *   ok       #34e5a0  confirmado, check-in, pago
- *   alerta   #ffb547  pendente
- *   erro     #ff5c7a  recusado / erro
- */
-@theme {
-  --color-noite: #07051a;
-  --color-breu: #0e0a26;
-  --color-superficie: #151034;
-  --color-elevado: #1e1744;
-  --color-linha: rgb(255 255 255 / 0.08);
-
-  --color-texto: #f6f2ff;
-  --color-suave: #bab1dc;
-  --color-apagado: #7f78a6;
-
-  --color-neon: #ff3fd0;
-  --color-violeta: #a24bff;
-  --color-anil: #3d8bff;
-  --color-ciano: #36d6ff;
-  --color-ok: #34e5a0;
-  --color-alerta: #ffb547;
-  --color-erro: #ff5c7a;
-
-  /* Cor das sobreposições translúcidas (bg-tinta/5, ring-tinta/10…): branco no escuro, preto no claro. */
-  --color-tinta: #ffffff;
-  /* Texto sobre o botão principal (bg-brand). */
-  --color-sobre-brand: #ffffff;
-
-  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+@theme inline {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
 
-  --radius-card: 1.25rem;
-  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
-
-  --animate-rise: rise 0.5s var(--ease-soft) both;
-  --animate-pop: pop 0.35s var(--ease-soft) both;
-
-  @keyframes rise {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: none; }
-  }
-  @keyframes pop {
-    from { opacity: 0; transform: scale(0.96); }
-    to { opacity: 1; transform: none; }
-  }
-}
-
-/*
- * ── TEMAS ───────────────────────────────────────────────────────────
- *  dartfy  (padrão) neon noturno — tokens do @theme acima
- *  darkfy  escuro minimalista, monocromático, sem gradiente/brilho
- *  whitefy claro minimalista
- *  Escolhido em Perfil → Aparência; salvo no cookie "dartfy-theme" e
- *  aplicado em <html data-theme> (src/lib/theme.ts).
- */
-[data-theme="darkfy"] {
-  --color-noite: #0b0b0c;
-  --color-breu: #121214;
-  --color-superficie: #17171a;
-  --color-elevado: #1e1e22;
-  --color-linha: rgb(255 255 255 / 0.08);
-  --color-texto: #f4f4f5;
-  --color-suave: #a1a1aa;
-  --color-apagado: #71717a;
-  --color-neon: #f4f4f5;
-  --color-violeta: #d4d4d8;
-  --color-anil: #a1a1aa;
-  --color-ok: #4ade80;
-  --color-alerta: #fbbf24;
-  --color-erro: #f87171;
-  --color-tinta: #ffffff;
-  --color-sobre-brand: #0b0b0c;
-  --brand-fill: #f4f4f5;
-  --cover-opacity: 0.35;
-}
-
-[data-theme="whitefy"] {
-  color-scheme: light;
-  --color-noite: #ffffff;
-  --color-breu: #fafafa;
-  --color-superficie: #f4f4f5;
-  --color-elevado: #ffffff;
-  --color-linha: rgb(0 0 0 / 0.08);
-  --color-texto: #18181b;
-  --color-suave: #52525b;
-  --color-apagado: #8a8a93;
-  --color-neon: #18181b;
-  --color-violeta: #3f3f46;
-  --color-anil: #52525b;
-  --color-ok: #16a34a;
-  --color-alerta: #d97706;
-  --color-erro: #dc2626;
-  --color-tinta: #000000;
-  --color-sobre-brand: #ffffff;
-  --brand-fill: #18181b;
-  --cover-opacity: 0.22;
+  --color-night: #070611;
+  --color-night-elevated: #110d24;
+  --color-neon-pink: #ff2d95;
+  --color-neon-cyan: #00e5ff;
+  --color-neon-purple: #9d4edd;
+  --color-neon-emerald: #00f5a0;
+  --color-neon-amber: #ffb703;
 }
 
 @layer base {
-  html {
-    -webkit-text-size-adjust: 100%;
-    color-scheme: dark;
-    -webkit-tap-highlight-color: transparent;
-  }
-
+  html,
   body {
-    background: var(--color-noite);
-    color: var(--color-texto);
-    font-family: var(--font-sans);
-    font-size: 0.9375rem;
-    line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
+    background-color: #070611;
+    color: #f4f2ff;
     min-height: 100dvh;
-    /* A página nunca rola de lado; só as faixas horizontais (datas, chips) rolam. */
-    overflow-x: clip;
-    overscroll-behavior-x: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  html { overflow-x: clip; }
-
-  h1, h2, h3 {
-    font-family: var(--font-display);
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-    text-wrap: balance;
+  * {
+    border-color: rgba(255, 255, 255, 0.1);
   }
-
-  p { text-wrap: pretty; }
-
-  ::selection { background: var(--color-neon); color: var(--color-sobre-brand); }
-  [data-theme="whitefy"] { color-scheme: light; }
-
-  :focus-visible {
-    outline: 2px solid var(--color-neon);
-    outline-offset: 2px;
-    border-radius: 10px;
-  }
-
-  input[type="date"]::-webkit-calendar-picker-indicator,
-  input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(1) opacity(0.6); }
-  [data-theme="whitefy"] input::-webkit-calendar-picker-indicator { filter: opacity(0.6); }
 }
 
-@layer components {
-  /* Gradiente da marca: botão principal magenta → violeta (como o "Começar agora" da splash) */
-  .bg-brand { background-image: linear-gradient(100deg, var(--color-neon) 0%, #d046ff 55%, var(--color-violeta) 100%); }
-  /* Texto em gradiente na direção da logo: azul → violeta → magenta */
-  .text-brand {
-    background-image: linear-gradient(100deg, var(--color-anil), var(--color-violeta) 50%, var(--color-neon));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .glow-neon {
-    box-shadow:
-      inset 0 0 0 1px rgb(255 190 240 / 0.45),
-      0 0 18px -4px rgb(255 63 208 / 0.55),
-      0 10px 30px -12px rgb(162 75 255 / 0.7);
-  }
+.dartfy-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: #070611;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(255, 45, 149, 0.22), transparent 44%),
+    radial-gradient(circle at 82% 18%, rgba(0, 229, 255, 0.18), transparent 42%),
+    linear-gradient(180deg, rgba(7, 6, 17, 0.72) 0%, rgba(7, 6, 17, 0.86) 55%, rgba(7, 6, 17, 0.96) 100%),
+    url("/brand/app-background.jpg");
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
 
-  /* Slogan da marca: caixa alta espaçada em gradiente ciano → violeta → magenta */
-  .tagline {
-    font-family: var(--font-display);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.22em;
-    line-height: 1.5;
-    background-image: linear-gradient(90deg, var(--color-ciano), #9b8cff 50%, var(--color-neon));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 0 10px rgb(162 75 255 / 0.45));
-  }
-  /* Ícone/traço neon (features da tela inicial, passos) */
-  .neon-icon { color: #ff7ce0; filter: drop-shadow(0 0 6px rgb(255 63 208 / 0.75)); }
-  /* Número em círculo com borda gradiente (passos 01–04 do mockup) */
-  .neon-step {
-    display: grid;
-    place-items: center;
-    border-radius: 9999px;
-    font-family: var(--font-display);
-    font-weight: 700;
-    color: var(--color-texto);
-    background:
-      linear-gradient(var(--color-noite), var(--color-noite)) padding-box,
-      linear-gradient(135deg, var(--color-anil), var(--color-violeta), var(--color-neon)) border-box;
-    border: 1.5px solid transparent;
-    box-shadow: 0 0 14px -3px rgb(162 75 255 / 0.6);
-  }
+.glass-card {
+  background: rgba(16, 12, 34, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
 
-  /* Temas minimalistas: cor sólida, sem gradiente nem brilho */
-  [data-theme="darkfy"] .bg-brand,
-  [data-theme="whitefy"] .bg-brand { background-image: none; background-color: var(--brand-fill); }
-  [data-theme="darkfy"] .text-brand,
-  [data-theme="whitefy"] .text-brand,
-  [data-theme="darkfy"] .tagline,
-  [data-theme="whitefy"] .tagline { background-image: none; color: var(--color-texto); filter: none; }
-  [data-theme="darkfy"] .glow-neon,
-  [data-theme="whitefy"] .glow-neon { box-shadow: none; }
-  [data-theme="darkfy"] .neon-icon,
-  [data-theme="whitefy"] .neon-icon { color: var(--color-texto); filter: none; }
-  [data-theme="darkfy"] .neon-step,
-  [data-theme="whitefy"] .neon-step { background: transparent; border-color: var(--color-linha); box-shadow: none; }
-  [data-theme="darkfy"] .ambient,
-  [data-theme="whitefy"] .ambient { background: var(--color-noite); }
-  .venue-cover { opacity: var(--cover-opacity, 1); }
+.glass-card-neon {
+  background: linear-gradient(155deg, rgba(26, 16, 52, 0.88), rgba(12, 10, 28, 0.86));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 45, 149, 0.34);
+  box-shadow:
+    0 0 28px rgba(255, 45, 149, 0.14),
+    0 18px 42px rgba(0, 0, 0, 0.5);
+}
 
-  /* Superfície padrão (cards) */
-  .surface {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--color-tinta) 4.5%, transparent), color-mix(in srgb, var(--color-tinta) 2%, transparent));
-    border: 1px solid var(--color-linha);
-    border-radius: var(--radius-card);
-  }
-  [data-theme="whitefy"] .surface { background: #ffffff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); }
+.btn-neon-pink {
+  background: linear-gradient(135deg, #ff2d95 0%, #c81d77 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 8px 26px rgba(255, 45, 149, 0.38);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+.btn-neon-pink:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 10px 30px rgba(255, 45, 149, 0.52);
+}
+.btn-neon-pink:active:not(:disabled) {
+  transform: scale(0.985);
+}
 
-  /* Logo: as três versões são renderizadas; o tema mostra só a dele. */
-  .logo-variant { display: none; }
-  :root:not([data-theme]) .logo-dartfy,
-  [data-theme="dartfy"] .logo-dartfy,
-  [data-theme="darkfy"] .logo-darkfy,
-  [data-theme="whitefy"] .logo-whitefy { display: block; }
+.btn-neon-cyan {
+  background: linear-gradient(135deg, #00e5ff 0%, #0099cc 100%);
+  color: #050814;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 229, 255, 0.3);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.btn-neon-cyan:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
 
-  /* Rótulo pequeno — em caixa normal, sem tracking exagerado. */
-  .eyebrow {
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--color-apagado);
-  }
-
-  /* Fundo ambiente do app: bokeh de bar (foto da splash desfocada) + brilhos neon */
-  .ambient {
-    background:
-      radial-gradient(60% 40% at 10% 0%, rgb(61 139 255 / 0.18), transparent 70%),
-      radial-gradient(55% 35% at 100% 6%, rgb(255 63 208 / 0.2), transparent 70%),
-      linear-gradient(180deg, rgb(7 5 26 / 0.55) 0, var(--color-noite) 520px),
-      url("/brand/dartfy-ambient.jpg") top center / 100% 520px no-repeat,
-      var(--color-noite);
-  }
-
-  /* Faixa com rolagem horizontal: o gesto fica preso nela e não arrasta a página. */
-  .no-scrollbar {
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-    touch-action: pan-x pan-y;
-    -webkit-overflow-scrolling: touch;
-  }
-  .no-scrollbar::-webkit-scrollbar { display: none; }
-
-  /* ── Mapa (Leaflet) ── */
-  .dartfy-map { background: #0b0a1f; font-family: var(--font-sans); }
-  /* Tema noturno sobre os tiles claros do OpenStreetMap */
-  .dartfy-map .leaflet-tile-pane { filter: invert(1) hue-rotate(200deg) brightness(0.8) contrast(0.95) saturate(0.45); }
-  [data-theme="darkfy"] .dartfy-map .leaflet-tile-pane { filter: invert(1) grayscale(1) brightness(0.75) contrast(0.95); }
-  [data-theme="whitefy"] .dartfy-map .leaflet-tile-pane { filter: grayscale(1) contrast(0.95) brightness(1.03); }
-  [data-theme="whitefy"] .dartfy-map { background: #f4f4f5; }
-  .dartfy-map .leaflet-control-attribution {
-    background: color-mix(in srgb, var(--color-noite) 75%, transparent);
-    color: var(--color-apagado);
-    font-size: 9px;
-    border-top-left-radius: 8px;
-  }
-  .dartfy-map .leaflet-control-attribution a { color: var(--color-suave); }
-  .dartfy-map .leaflet-bar { border: 0; box-shadow: none; }
-  .dartfy-map .leaflet-bar a {
-    background: var(--color-elevado);
-    color: var(--color-texto);
-    border: 1px solid rgb(255 255 255 / 0.1);
-    width: 34px; height: 34px; line-height: 32px;
-  }
-  .dartfy-map .leaflet-bar a:first-child { border-radius: 12px 12px 0 0; }
-  .dartfy-map .leaflet-bar a:last-child { border-radius: 0 0 12px 12px; }
-
-  .dartfy-pin {
-    position: relative;
-    width: 40px; height: 40px;
-    border-radius: 14px 14px 14px 4px;
-    transform: rotate(-45deg);
-    background: linear-gradient(140deg, var(--a), var(--b));
-    border: 2px solid rgb(255 255 255 / 0.85);
-    box-shadow: 0 6px 18px -4px rgb(0 0 0 / 0.7);
-    display: grid; place-items: center;
-    transition: transform 0.2s var(--ease-soft), box-shadow 0.2s;
-    cursor: pointer;
-  }
-  .dartfy-pin span {
-    transform: rotate(45deg);
-    font: 800 13px/1 var(--font-display);
-    color: white;
-    text-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
-  }
-  .dartfy-pin.is-selected {
-    transform: rotate(-45deg) scale(1.2);
-    border-color: white;
-    box-shadow: 0 0 0 4px rgb(255 63 208 / 0.45), 0 10px 26px -6px rgb(255 63 208 / 0.8);
-  }
-
-  .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0.75rem); }
+.input-neon {
+  width: 100%;
+  border-radius: 0.875rem;
+  background: rgba(9, 7, 22, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 0.75rem 1rem;
+  color: #ffffff;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.input-neon:focus {
+  border-color: #00e5ff;
+  box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.18);
+}
+.input-neon::placeholder {
+  color: rgba(212, 206, 240, 0.45);
 }

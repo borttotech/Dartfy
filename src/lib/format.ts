@@ -1,102 +1,84 @@
-import { site } from "@/config/site";
+import { SITE_URL } from "@/config/site";
 
-const tz = site.timeZone;
-
-export function formatBRL(cents: number) {
-  return (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+/** Remove tudo que não for dígito. */
+export function onlyDigits(value: string): string {
+  return value.replace(/\D/g, "");
 }
 
-/** "sáb., 31 de out." */
-export function formatDayShort(iso: string) {
-  return new Intl.DateTimeFormat("pt-BR", { timeZone: tz, weekday: "short", day: "numeric", month: "short" }).format(new Date(iso));
+/** Normaliza número brasileiro de WhatsApp para 11 dígitos (DDD + 9 dígitos). */
+export function normalizeWhatsApp(input: string): string {
+  const digits = onlyDigits(input);
+  if (digits.length === 13 && digits.startsWith("55")) {
+    return digits.slice(2);
+  }
+  return digits.slice(0, 11);
 }
 
-/** "sábado, 31 de outubro" */
-export function formatDayLong(iso: string) {
-  return new Intl.DateTimeFormat("pt-BR", { timeZone: tz, weekday: "long", day: "numeric", month: "long" }).format(new Date(iso));
+export function isValidWhatsApp(digits: string): boolean {
+  return /^[0-9]{11}$/.test(digits);
 }
 
-/** "19:00" */
-export function formatTime(iso: string) {
-  return new Intl.DateTimeFormat("pt-BR", { timeZone: tz, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+/** Formata 11 dígitos como (11) 99999-9999. */
+export function formatWhatsApp(digits: string): string {
+  const d = normalizeWhatsApp(digits);
+  if (d.length <= 2) return d;
+  if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7, 11)}`;
 }
 
-/** Data local (yyyy-mm-dd) no fuso de Curitiba. */
-export function localDateKey(date: Date) {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+/** Formata valor em centavos para R$ 4,99. */
+export function formatBRL(cents: number): string {
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  }).format(cents / 100);
 }
 
-/** "Hoje", "Amanhã" ou "Sáb., 31 de out." */
-export function relativeDay(iso: string, now = new Date()) {
-  const key = localDateKey(new Date(iso));
-  if (key === localDateKey(now)) return "Hoje";
-  if (key === localDateKey(new Date(now.getTime() + 864e5))) return "Amanhã";
-  return capitalize(formatDayShort(iso));
+/** Formata data YYYY-MM-DD para exibição amigável (ex: Sex, 12 Dez). */
+export function formatEventDate(isoDate: string): string {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  if (!y || !m || !d) return isoDate;
+  const date = new Date(y, m - 1, d);
+  return new Intl.DateTimeFormat("pt-BR", {
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+  })
+    .format(date)
+    .replace(/\.$/, "");
 }
 
-/** "Em 40 min", "Em 2 h", "Em 3 dias", "Agora" */
-export function countdown(iso: string, now = new Date()) {
-  const diff = new Date(iso).getTime() - now.getTime();
-  if (diff <= 0) return "Agora";
-  const min = Math.round(diff / 60000);
-  if (min < 60) return `Em ${min} min`;
-  const h = Math.round(min / 60);
-  if (h < 24) return `Em ${h} h`;
-  const d = Math.round(h / 24);
-  return `Em ${d} ${d === 1 ? "dia" : "dias"}`;
+/** Formata hora HH:MM:SS para HH:MM. */
+export function formatEventTime(time: string): string {
+  return time.slice(0, 5);
 }
 
-/** Combina "2026-11-07" + "19:30" no fuso de Brasília (UTC-3, sem horário de verão). */
-export function zonedIso(dateKey: string, time: string) {
-  return new Date(`${dateKey}T${time}:00-03:00`).toISOString();
+/** SmartLinks com parâmetro ÚNICO (evita quebra de link no WhatsApp). */
+export function buildSignUpLink(whatsapp11: string, baseUrl = SITE_URL): string {
+  return `${baseUrl}/?SignUp=${normalizeWhatsApp(whatsapp11)}`;
 }
 
-export function capitalize(s: string) {
-  return s.charAt(0).toUpperCase() + s.slice(1);
+export function buildInvitationLink(inviteCode8: string, baseUrl = SITE_URL): string {
+  return `${baseUrl}/?Invitation=${inviteCode8.trim().toUpperCase()}`;
 }
 
-export function firstName(name: string) {
-  return name.trim().split(/\s+/)[0] ?? name;
+export function buildSignUpInvitationLink(
+  whatsapp11: string,
+  inviteCode8: string,
+  baseUrl = SITE_URL,
+): string {
+  return `${baseUrl}/?SignUpInvitation=${normalizeWhatsApp(whatsapp11)}${inviteCode8.trim().toUpperCase()}`;
 }
 
-export function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return "?";
-  return ((parts[0][0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+export function buildWhatsAppShareUrl(message: string, phone11?: string): string {
+  const encoded = encodeURIComponent(message);
+  if (phone11 && isValidWhatsApp(phone11)) {
+    return `https://wa.me/55${phone11}?text=${encoded}`;
+  }
+  return `https://wa.me/?text=${encoded}`;
 }
 
-/** 41998848675 → (41) 99884-8675 */
-export function formatPhone(value: string) {
-  const d = onlyDigits(value).slice(0, 11);
-  if (d.length <= 2) return d ? `(${d}` : "";
-  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
-  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
-  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
-}
-
-export function onlyDigits(v: string) {
-  return v.replace(/\D/g, "");
-}
-
-/** Celular brasileiro com DDD: 11 dígitos, nono dígito obrigatório. */
-export function isValidMobile(digits: string) {
-  return /^[1-9]{2}9\d{8}$/.test(digits);
-}
-
-/** Dia da semana (0 = domingo) no fuso de Curitiba. */
-export function localWeekday(date: Date) {
-  const key = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short" }).format(date);
-  return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(key);
-}
-
-const WEEKDAYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
-
-/** [0,2,3,4] → "dom, ter, qua, qui"; todos os dias → "todos os dias". */
-export function formatWeekdays(days: number[]) {
-  if (days.length === 7) return "todos os dias";
-  return [...days].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map((d) => WEEKDAYS[d]).join(", ");
-}
-
-export function pluralize(n: number, one: string, many: string) {
-  return `${n} ${n === 1 ? one : many}`;
+/** E-mail sintético usado no Supabase Auth para autenticar por WhatsApp + Senha. */
+export function whatsappToAuthEmail(whatsapp11: string): string {
+  return `${normalizeWhatsApp(whatsapp11)}@dartfy.app`;
 }

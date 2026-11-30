@@ -1,28 +1,47 @@
 import "server-only";
 import { redirect } from "next/navigation";
-import { connection } from "next/server";
-import { cache } from "react";
-import { repo, isDemoMode } from "@/lib/data";
-import { DEMO_USER_ID } from "@/lib/data/demo/seed";
-import { createClient } from "@/lib/supabase/server";
-import type { Profile } from "@/lib/types";
+import { createServerSupabaseClient } from "./supabase/server";
+import { isSupabaseConfigured } from "./supabase/env";
+import type { UserProfile } from "./types";
 
-/** Usuário logado (ou null). Em modo demo, sempre o usuário de demonstração. */
-export const getCurrentUser = cache(async (): Promise<Profile | null> => {
-  if (isDemoMode) {
-    // Sem cookies não há sinal de requisição: força renderização dinâmica (dados mudam a cada ação).
-    await connection();
-    return repo().getProfile(DEMO_USER_ID);
+export async function getCurrentProfile(): Promise<UserProfile | null> {
+  if (!isSupabaseConfigured) return null;
+  const supabase = await createServerSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) return null;
+
+  const { data } = await supabase
+    .from("users")
+    .select("*")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  return (data as UserProfile | null) ?? null;
+}
+
+export async function requireProfile(): Promise<UserProfile> {
+  const profile = await getCurrentProfile();
+  if (!profile) {
+    redirect("/");
   }
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const id = data?.claims?.sub;
-  return id ? repo().getProfile(id) : null;
-});
+  return profile;
+}
 
-/** Para páginas/ações privadas: garante usuário ou manda para o login. */
-export async function requireUser(next = "/"): Promise<Profile> {
-  const user = await getCurrentUser();
-  if (!user) redirect(`/entrar?next=${encodeURIComponent(next)}`);
-  return user;
+export async function requireEstabelecimentoProfile(): Promise<UserProfile> {
+  const profile = await requireProfile();
+  if (profile.status !== "Estabelecimento") {
+    redirect("/");
+  }
+  return profile;
+}
+
+export async function requireEmbaixadorProfile(): Promise<UserProfile> {
+  const profile = await requireProfile();
+  if (profile.status !== "Embaixador") {
+    redirect("/");
+  }
+  return profile;
 }

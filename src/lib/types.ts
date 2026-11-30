@@ -1,102 +1,128 @@
-/** Tipos de domínio do Dartfy. Espelham as tabelas do schema "dartfy" (ver supabase/migrations). */
+export type SexoTipo = "Masculino" | "Feminino" | "Outro";
+export type UsuarioStatus = "Normal" | "Embaixador" | "Estabelecimento";
+export type EstabelecimentoTipo = "Bar" | "Restaurante" | "Balada" | "Cafeteria";
 
-export type Gender = "feminino" | "masculino" | "outro" | "prefiro_nao_dizer";
+export const ESTABELECIMENTO_TIPOS: EstabelecimentoTipo[] = [
+  "Bar",
+  "Restaurante",
+  "Balada",
+  "Cafeteria",
+];
 
-export type Profile = {
+export const SEXO_OPCOES: SexoTipo[] = ["Masculino", "Feminino", "Outro"];
+
+export interface UserProfile {
   id: string;
-  name: string;
-  phone: string; // só dígitos, com DDD: 41998848675
+  nome: string;
+  whatsapp: string;
+  sexo: SexoTipo | null;
+  data_nascimento: string | null;
+  foto_url: string | null;
+  status: UsuarioStatus;
+  estabelecimento_id: string | null;
   email: string | null;
-  gender: Gender | null;
-  birthDate: string | null; // yyyy-mm-dd
-};
+  cpf: string | null;
+  cidade: string | null;
+  uf: string | null;
+  preferencias: string[];
+  onboarded: boolean;
+  created_at: string;
+}
 
-export type VenueCategory = "bar" | "pub" | "restaurante" | "cafe" | "balad";
-
-export type Perk = {
+export interface Cortesia {
   id: string;
-  venueId: string;
-  title: string; // "Compre um chopp, ganhe outro"
-  description: string;
-  /** Dias da semana em que vale (0 = domingo … 6 = sábado). */
-  validWeekdays: number[];
-  /** Cortesias ainda disponíveis hoje (controle deslizante no painel do bar). */
-  remainingToday: number;
-};
+  estabelecimento_id: string;
+  descricao: string;
+  condicao: string;
+  foto_url: string | null;
+  ativa: boolean;
+}
 
-export type Venue = {
+export interface Estabelecimento {
   id: string;
-  slug: string;
-  name: string;
-  category: VenueCategory;
-  address: string;
-  neighborhood: string;
-  city: string;
-  /** Duas cores do monograma/capa enquanto o bar não envia logo. */
-  tone: [string, string];
-  logoUrl: string | null;
-  openingHours: string;
-  phone: string | null;
-  website: string | null;
-  lat: number;
-  lng: number;
-  perks: Perk[];
-};
+  nome: string;
+  cnpj: string;
+  nome_contato: string;
+  whatsapp: string;
+  endereco: string;
+  bairro: string;
+  cidade: string;
+  uf: string;
+  redes_sociais: string[];
+  tipo: EstabelecimentoTipo;
+  embaixador_id: string | null;
+  ativo: boolean;
+  cortesias?: Cortesia[];
+}
 
-/**
- * Ciclo de vida do Meet:
- * open (lista aberta) → closed (anfitrião fechou, aguardando Pix) → paid (pago, cortesias liberadas)
- * → finished. Pode ser cancelled enquanto open/closed.
- */
-export type MeetStatus = "open" | "closed" | "paid" | "finished" | "cancelled";
-
-export type GuestStatus = "invited" | "accepted" | "declined" | "checked_in";
-
-export type MeetGuest = {
-  userId: string;
-  role: "host" | "guest";
-  status: GuestStatus;
-  respondedAt: string | null;
-  checkedInAt: string | null;
-};
-
-export type Meet = {
+export interface EventoConvidado {
   id: string;
-  code: string; // link público /c/[code]
-  hostId: string;
-  venueId: string;
-  startsAt: string; // ISO
-  message: string | null;
-  status: MeetStatus;
-  createdAt: string;
-  guests: MeetGuest[];
-};
+  evento_id: string;
+  user_id: string;
+  is_host: boolean;
+  confirmado_em: string;
+  qr_token: string;
+  qr_usado: boolean;
+  qr_usado_em: string | null;
+  qr_validado_por: string | null;
+  user?: Pick<UserProfile, "id" | "nome" | "whatsapp" | "foto_url">;
+}
 
-export type PaymentStatus = "pending" | "approved" | "expired" | "refunded";
-
-export type Payment = {
+export interface Evento {
   id: string;
-  meetId: string;
-  amountCents: number;
-  people: number;
-  status: PaymentStatus;
-  pixCopyPaste: string;
-  createdAt: string;
-  paidAt: string | null;
-};
+  host_id: string;
+  estabelecimento_id: string;
+  data: string; // YYYY-MM-DD
+  hora: string; // HH:MM:SS
+  invite_code: string;
+  pago: boolean;
+  feito: boolean;
+  nota: number | null;
+  valor_centavos: number | null;
+  mp_payment_id: string | null;
+  pix_copia_cola: string | null;
+  pix_qr_base64: string | null;
+  pago_em: string | null;
+  created_at: string;
+  estabelecimento?: Estabelecimento;
+  host?: Pick<UserProfile, "id" | "nome" | "foto_url">;
+  convidados?: EventoConvidado[];
+}
 
-/** Meet com as relações resolvidas, pronto para a interface. */
-export type MeetView = Meet & {
-  venue: Venue;
-  host: Profile;
-  people: Array<MeetGuest & { profile: Profile }>;
-  payment: Payment | null;
-};
-
-export type ActionState = {
-  ok: boolean;
-  message: string;
-  fieldErrors?: Record<string, string>;
-};
-
-export const initialActionState: ActionState = { ok: false, message: "" };
+export interface PublicInviteData {
+  id: string;
+  invite_code: string;
+  data: string;
+  hora: string;
+  pago: boolean;
+  feito: boolean;
+  host: {
+    id: string;
+    nome: string;
+    foto_url: string | null;
+  };
+  estabelecimento: {
+    id: string;
+    nome: string;
+    tipo: EstabelecimentoTipo;
+    endereco: string;
+    bairro: string;
+    cidade: string;
+    uf: string;
+    redes_sociais: string[];
+  };
+  cortesias: Array<{
+    id: string;
+    descricao: string;
+    condicao: string;
+    foto_url: string | null;
+  }>;
+  convidados: Array<{
+    id: string;
+    user_id: string;
+    nome: string;
+    foto_url: string | null;
+    is_host: boolean;
+    confirmado_em: string;
+  }>;
+}

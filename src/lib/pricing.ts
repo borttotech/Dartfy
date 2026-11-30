@@ -1,13 +1,28 @@
-import { pricing } from "@/config/site";
+import { PRICING } from "@/config/site";
+import { formatBRL } from "./format";
 
-/** Valor do Meet em centavos: preço-base até N pessoas + adicional por pessoa extra. */
-export function meetPriceCents(people: number) {
-  const extra = Math.max(0, people - pricing.includedPeople);
-  return pricing.baseCents + extra * pricing.extraPersonCents;
+export interface EventPriceBreakdown {
+  totalPessoas: number;
+  pessoasIncluidas: number;
+  pessoasExtras: number;
+  valorCentavos: number;
+  valorFormatado: string;
 }
 
-/** Quanto sai por pessoa, para o anfitrião dividir ("≈ R$ 1,00 por pessoa"). */
-export function pricePerPersonCents(people: number) {
-  const n = Math.max(1, people);
-  return Math.ceil(meetPriceCents(n) / n);
+/**
+ * Regra oficial do MVP:
+ * R$ 4,99 (até 5 pessoas) + R$ 0,99 por pessoa adicional.
+ */
+export function calcularValorEvento(totalPessoas: number): EventPriceBreakdown {
+  const safeTotal = Math.max(1, Math.floor(totalPessoas));
+  const pessoasExtras = Math.max(0, safeTotal - PRICING.includedPeople);
+  const valorCentavos = PRICING.baseCents + pessoasExtras * PRICING.extraPersonCents;
+
+  return {
+    totalPessoas: safeTotal,
+    pessoasIncluidas: Math.min(safeTotal, PRICING.includedPeople),
+    pessoasExtras,
+    valorCentavos,
+    valorFormatado: formatBRL(valorCentavos),
+  };
 }
