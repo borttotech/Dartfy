@@ -8,6 +8,10 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/",
+    "/entrar",
+    "/cadastro",
+    "/convite",
+    "/como-funciona",
     "/criar/:path*",
     "/eventos/:path*",
     "/perfil/:path*",

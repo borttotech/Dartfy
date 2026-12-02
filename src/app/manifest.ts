@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
+import { SITE_TAGLINE } from "@/config/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Dartfy — Meet, Pix & Cortesia",
+    name: "Dartfy — Meet & Cortesia no Bar",
     short_name: "Dartfy",
-    description:
-      "Organize o Meet, chame a galera pelo WhatsApp, feche a lista, pague no Pix e todo mundo ganha cortesia no bar!",
+    description: SITE_TAGLINE,
     start_url: "/",
     scope: "/",
     display: "standalone",

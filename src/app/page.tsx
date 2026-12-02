@@ -1,12 +1,11 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { SITE_TAGLINE } from "@/config/site";
 import { AppShell } from "@/components/layout/AppShell";
-import { SmartLinkGate } from "@/components/auth/SmartLinkGate";
-import { InviteAcceptCard } from "@/components/eventos/InviteAcceptCard";
 import { formatEventDate, formatEventTime } from "@/lib/format";
-import type { PublicInviteData } from "@/lib/types";
 
 interface HomePageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -23,73 +22,64 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const invitationParam = firstParam(params.Invitation ?? params.invitation);
   const signUpInvitationParam = firstParam(params.SignUpInvitation ?? params.signupinvitation);
 
-  const profile = await getCurrentProfile();
-  const supabase = isSupabaseConfigured ? await createServerSupabaseClient() : null;
-
-  // Resolve código de convite (seja de ?Invitation= ou dos últimos 8 dígitos de ?SignUpInvitation=)
-  let inviteCode: string | undefined;
-  let prefilledWhatsApp: string | undefined;
-  let gateMode: "home" | "signup" | "invitation" | "signup_invitation" = "home";
-
+  // Roteamento dos SmartLinks de parâmetro único para suas páginas dedicadas
   if (signUpInvitationParam && signUpInvitationParam.length >= 19) {
-    gateMode = "signup_invitation";
-    prefilledWhatsApp = signUpInvitationParam.slice(0, 11);
-    inviteCode = signUpInvitationParam.slice(11, 19).toUpperCase();
-  } else if (signUpParam && signUpParam.length >= 11) {
-    gateMode = "signup";
-    prefilledWhatsApp = signUpParam.slice(0, 11);
-  } else if (invitationParam && invitationParam.length >= 8) {
-    gateMode = "invitation";
-    inviteCode = invitationParam.slice(0, 8).toUpperCase();
+    redirect(`/cadastro?SignUpInvitation=${encodeURIComponent(signUpInvitationParam.slice(0, 19))}`);
+  }
+  if (signUpParam && signUpParam.length >= 11) {
+    redirect(`/cadastro?SignUp=${encodeURIComponent(signUpParam.slice(0, 11))}`);
+  }
+  if (invitationParam && invitationParam.length >= 8) {
+    redirect(`/convite?Invitation=${encodeURIComponent(invitationParam.slice(0, 8).toUpperCase())}`);
   }
 
-  // Busca dados públicos do convite se houver inviteCode
-  let inviteData: PublicInviteData | null = null;
-  if (inviteCode && supabase) {
-    const { data } = await supabase.rpc("get_evento_por_codigo", { p_code: inviteCode });
-    if (data) {
-      inviteData = data as PublicInviteData;
-    }
-  }
+  const profile = await getCurrentProfile();
 
-  // Usuário NÃO logado -> exibe SmartLinkGate
+  // PRIMEIRA PÁGINA (Visitante): Splash Screen exclusiva + Slogan simplificado + botão Entrar
   if (!profile) {
     return (
-      <SmartLinkGate
-        mode={gateMode}
-        prefilledWhatsApp={prefilledWhatsApp}
-        inviteCode={inviteCode}
-        invitePreview={inviteData}
-      />
-    );
-  }
+      <main className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between overflow-hidden px-5 py-8">
+        {/* Splash Screen visível apenas nesta primeira página */}
+        <div
+          className="fixed inset-0 -z-10 bg-[#070611] bg-cover bg-center bg-no-repeat"
+          style={{
+            backgroundImage:
+              'linear-gradient(180deg, rgba(7,6,17,0.35) 0%, rgba(7,6,17,0.52) 50%, rgba(7,6,17,0.92) 100%), url("/brand/app-splash.jpg")',
+          }}
+          aria-hidden="true"
+        />
 
-  // Usuário LOGADO acessando ?Invitation=<8chars> -> tela de aceite do convite
-  if (inviteCode) {
-    return (
-      <AppShell profile={profile}>
-        {inviteData ? (
-          <InviteAcceptCard invite={inviteData} currentUserId={profile.id} />
-        ) : (
-          <div className="glass-card rounded-3xl p-6 text-center">
-            <h1 className="font-display text-lg font-bold text-white">Convite não encontrado</h1>
-            <p className="mt-2 text-xs text-white/70">
-              O código <strong>{inviteCode}</strong> não existe ou foi substituído após uma edição do
-              organizador.
-            </p>
+        <div className="flex flex-col items-center pt-6 text-center">
+          <img
+            src="/brand/app-type.png"
+            alt="Dartfy"
+            className="h-14 w-auto object-contain drop-shadow-[0_0_24px_rgba(255,45,149,0.6)]"
+          />
+        </div>
+
+        <div className="space-y-5 pb-4 text-center">
+          <div className="glass-card-neon rounded-3xl p-6">
+            <h1 className="font-display text-2xl font-extrabold leading-tight text-white">
+              Seu rolê começa aqui
+            </h1>
+            <p className="mt-2.5 text-sm leading-relaxed text-white/85">{SITE_TAGLINE}</p>
+
             <Link
-              href="/"
-              className="btn-neon-pink mt-5 inline-flex rounded-2xl px-5 py-3 text-sm"
+              href="/entrar"
+              className="btn-neon-pink mt-6 flex w-full items-center justify-center rounded-2xl px-5 py-4 text-base"
             >
-              Ir para meus eventos
+              Começar com WhatsApp
             </Link>
           </div>
-        )}
-      </AppShell>
+
+          <p className="text-[11px] text-white/55">Dartfy · Meet &amp; Cortesia no Bar</p>
+        </div>
+      </main>
     );
   }
 
-  // Usuário LOGADO na Home -> Dashboard de eventos + atalhos
+  // Usuário LOGADO -> Dashboard de Meus Meets
+  const supabase = isSupabaseConfigured ? await createServerSupabaseClient() : null;
   const { data: participacoes } = supabase
     ? await supabase
         .from("evento_convidados")
@@ -137,7 +127,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   return (
     <AppShell profile={profile}>
       <div className="space-y-5">
-        {/* Banner principal */}
         <section className="glass-card-neon rounded-3xl p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -145,9 +134,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               <h1 className="mt-1 font-display text-2xl font-extrabold text-white">
                 Bora marcar o próximo Meet?
               </h1>
-              <p className="mt-1 text-xs text-white/75">
-                Escolha o bar, mande o link no WhatsApp, feche no Pix e garanta a cortesia da galera.
-              </p>
+              <p className="mt-1 text-xs text-white/80">{SITE_TAGLINE}</p>
             </div>
             <img
               src="/brand/app-icon-transparent.png"
@@ -174,7 +161,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           </div>
         </section>
 
-        {/* Atalhos de Áreas Restritas */}
         {profile.status === "Estabelecimento" && (
           <Link
             href="/estabelecimento"
@@ -205,7 +191,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           </Link>
         )}
 
-        {/* Meus Meets */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-lg font-bold text-white">Meus Meets</h2>
@@ -214,7 +199,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
           {eventosList.length === 0 ? (
             <div className="glass-card rounded-3xl p-6 text-center">
-              <p className="text-sm font-semibold text-white">Você ainda não participou de nenhum Meet.</p>
+              <p className="text-sm font-semibold text-white">
+                Você ainda não participou de nenhum Meet.
+              </p>
               <p className="mt-1 text-xs text-white/65">
                 Crie o primeiro agora ou abra um link de convite recebido no WhatsApp!
               </p>

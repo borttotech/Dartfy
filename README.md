@@ -1,6 +1,6 @@
 # Dartfy — Webapp
 
-: Organize o Meet, chame a galera pelo WhatsApp, feche a lista, pague no Pix e todo mundo ganha cortesia no bar!
+: Organize o Meet, chame a galera pelo WhatsApp e todos ganham uma cortesia no bar!
 
 Trata-se de um Webapp, com instalação (criação de Ícone com Link), conectado a uma base Supabase, com recurso de envio de mensagem de texto por WhatsApp (talvez seja necessário uma API ou Plugin) e Checkout de pagamento pelo Marcado Pago (Tenho a conta e os Tokens de Acesso).
 

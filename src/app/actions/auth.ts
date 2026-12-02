@@ -91,7 +91,7 @@ export async function loginWithPasswordAction(input: {
 
   revalidatePath("/", "layout");
   const cleanCode = input.inviteCode?.trim().toUpperCase();
-  const redirectTo = cleanCode && cleanCode.length === 8 ? `/?Invitation=${cleanCode}` : "/";
+  const redirectTo = cleanCode && cleanCode.length === 8 ? `/convite?Invitation=${cleanCode}` : "/";
   return { ok: true, redirectTo };
 }
 
@@ -166,10 +166,10 @@ export async function completeSignUpAction(input: {
 
   revalidatePath("/", "layout");
 
-  // 4. Se veio de SignUpInvitation, já encaminha para a tela de confirmação do convite
+  // 4. Se veio de SignUpInvitation, já encaminha para a página dedicada do convite
   const cleanCode = input.inviteCode?.trim().toUpperCase();
   if (cleanCode && cleanCode.length === 8) {
-    return { ok: true, redirectTo: `/?Invitation=${cleanCode}` };
+    return { ok: true, redirectTo: `/convite?Invitation=${cleanCode}` };
   }
 
   return { ok: true, redirectTo: "/" };
