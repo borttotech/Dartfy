@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { isSupabaseAdminConfigured } from "@/lib/supabase/env";
 import { generateQrDataUrl } from "@/lib/qr";
 import { formatEventDate, formatEventTime } from "@/lib/format";
 import { AppShell } from "@/components/layout/AppShell";
@@ -13,9 +15,9 @@ interface QrCodePageProps {
 export default async function EventoQrCodePage({ params }: QrCodePageProps) {
   const { id } = await params;
   const profile = await requireProfile();
-  const supabase = await createServerSupabaseClient();
+  const db = isSupabaseAdminConfigured ? createAdminClient() : await createServerSupabaseClient();
 
-  const { data: evento } = await supabase
+  const { data: evento } = await db
     .from("eventos")
     .select(
       `
@@ -32,7 +34,7 @@ export default async function EventoQrCodePage({ params }: QrCodePageProps) {
   if (!evento) notFound();
   if (!evento.pago) redirect(`/eventos/${id}`);
 
-  const { data: myGuest } = await supabase
+  const { data: myGuest } = await db
     .from("evento_convidados")
     .select("qr_token, qr_usado, qr_usado_em")
     .eq("evento_id", id)

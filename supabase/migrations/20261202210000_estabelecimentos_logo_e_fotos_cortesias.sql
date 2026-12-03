@@ -119,4 +119,75 @@ from dartfy.estabelecimentos e
 where c.estabelecimento_id = e.id
   and (c.foto_url is null or c.foto_url = '');
 
+-- 5. Corrige definitivamente recursão infinita nas políticas RLS entre `eventos` e `evento_convidados`
+-- Usa `plpgsql` + `security definer` + `set row_security = off` (impossibilita inlining e recursão).
+do $$
+declare
+  pol record;
+begin
+  for pol in
+    select schemaname, tablename, policyname
+    from pg_policies
+    where schemaname = 'dartfy'
+      and tablename in ('eventos', 'evento_convidados')
+      and cmd = 'SELECT'
+  loop
+    execute format('drop policy if exists %I on %I.%I', pol.policyname, pol.schemaname, pol.tablename);
+  end loop;
+end $$;
+
+create or replace function dartfy.usuario_pode_ver_evento(p_evento_id uuid)
+returns boolean
+language plpgsql
+security definer
+stable
+set search_path = dartfy, public
+set row_security = off
+as $$
+declare
+  v_uid uuid := auth.uid();
+begin
+  if v_uid is null then
+    return false;
+  end if;
+
+  if exists (select 1 from dartfy.eventos e where e.id = p_evento_id and e.host_id = v_uid) then
+    return true;
+  end if;
+
+  if exists (select 1 from dartfy.evento_convidados ec where ec.evento_id = p_evento_id and ec.user_id = v_uid) then
+    return true;
+  end if;
+
+  if exists (
+    select 1
+    from dartfy.eventos e
+    join dartfy.users u on u.id = v_uid
+    where e.id = p_evento_id
+      and u.status = 'Estabelecimento'
+      and u.estabelecimento_id = e.estabelecimento_id
+  ) then
+    return true;
+  end if;
+
+  return false;
+end;
+$$;
+
+grant execute on function dartfy.usuario_pode_ver_evento(uuid) to authenticated, service_role;
+
+create policy "eventos_select_participantes_ou_estabelecimento"
+  on dartfy.eventos for select to authenticated
+  using (
+    host_id = auth.uid()
+    or dartfy.usuario_pode_ver_evento(id)
+  );
+
+create policy "evento_convidados_select_participantes_ou_estabelecimento"
+  on dartfy.evento_convidados for select to authenticated
+  using (
+    user_id = auth.uid()
+    or dartfy.usuario_pode_ver_evento(evento_id)
+  );
+
 commit;

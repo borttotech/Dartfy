@@ -14,9 +14,14 @@
 }
 
 @layer base {
-  html,
-  body {
+  html {
     background-color: #070611;
+    color: #f4f2ff;
+    min-height: 100dvh;
+  }
+
+  body {
+    background-color: transparent;
     color: #f4f2ff;
     min-height: 100dvh;
     -webkit-font-smoothing: antialiased;
@@ -31,13 +36,14 @@
 .dartfy-bg {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
+  pointer-events: none;
   background-color: #070611;
   background-image:
-    linear-gradient(180deg, rgba(7, 6, 17, 0.34) 0%, rgba(7, 6, 17, 0.56) 55%, rgba(7, 6, 17, 0.78) 100%),
+    linear-gradient(180deg, rgba(7, 6, 17, 0.42) 0%, rgba(7, 6, 17, 0.54) 55%, rgba(7, 6, 17, 0.36) 100%),
     url("/brand/app-background.jpg");
   background-size: cover;
-  background-position: center center;
+  background-position: center bottom;
   background-repeat: no-repeat;
 }
 

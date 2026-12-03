@@ -1,6 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { isSupabaseAdminConfigured } from "@/lib/supabase/env";
 import { isMercadoPagoConfigured } from "@/lib/mercadopago";
 import { calcularValorEvento } from "@/lib/pricing";
 import { AppShell } from "@/components/layout/AppShell";
@@ -13,9 +15,9 @@ interface PagamentoPageProps {
 export default async function PagamentoPage({ params }: PagamentoPageProps) {
   const { id } = await params;
   const profile = await requireProfile();
-  const supabase = await createServerSupabaseClient();
+  const db = isSupabaseAdminConfigured ? createAdminClient() : await createServerSupabaseClient();
 
-  const { data: evento } = await supabase
+  const { data: evento } = await db
     .from("eventos")
     .select(
       `
@@ -34,7 +36,7 @@ export default async function PagamentoPage({ params }: PagamentoPageProps) {
   if (evento.host_id !== profile.id) redirect(`/eventos/${id}`);
   if (evento.pago) redirect(`/eventos/${id}/qrcode`);
 
-  const { count } = await supabase
+  const { count } = await db
     .from("evento_convidados")
     .select("id", { count: "exact", head: true })
     .eq("evento_id", id);

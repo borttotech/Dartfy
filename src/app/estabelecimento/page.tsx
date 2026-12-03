@@ -1,11 +1,13 @@
 import { requireEstabelecimentoProfile } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { isSupabaseAdminConfigured } from "@/lib/supabase/env";
 import { AppShell } from "@/components/layout/AppShell";
 import { EstabelecimentoPanel } from "./EstabelecimentoPanel";
 
 export default async function EstabelecimentoPage() {
   const profile = await requireEstabelecimentoProfile();
-  const supabase = await createServerSupabaseClient();
+  const db = isSupabaseAdminConfigured ? createAdminClient() : await createServerSupabaseClient();
 
   if (!profile.estabelecimento_id) {
     return (
@@ -23,13 +25,13 @@ export default async function EstabelecimentoPage() {
     );
   }
 
-  const { data: est } = await supabase
+  const { data: est } = await db
     .from("estabelecimentos")
     .select("id, nome, tipo, bairro, cidade")
     .eq("id", profile.estabelecimento_id)
     .maybeSingle();
 
-  const { data: eventosRaw } = await supabase
+  const { data: eventosRaw } = await db
     .from("eventos")
     .select(
       `

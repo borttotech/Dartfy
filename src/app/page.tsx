@@ -2,7 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
 import { SITE_TAGLINE } from "@/config/site";
 import { AppShell } from "@/components/layout/AppShell";
 import { formatEventDate, formatEventTime } from "@/lib/format";
@@ -41,15 +42,15 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <main className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between overflow-hidden px-5 py-8">
         {/* Splash Screen visível apenas nesta primeira página */}
         <div
-          className="fixed inset-0 -z-10 bg-[#070611] bg-cover bg-center bg-no-repeat"
+          className="fixed inset-0 z-10 bg-[#070611] bg-cover bg-center bg-no-repeat"
           style={{
             backgroundImage:
-              'linear-gradient(180deg, rgba(7,6,17,0.35) 0%, rgba(7,6,17,0.52) 50%, rgba(7,6,17,0.92) 100%), url("/brand/app-splash.jpg")',
+              'linear-gradient(180deg, rgba(7,6,17,0.22) 0%, rgba(7,6,17,0.38) 55%, rgba(7,6,17,0.88) 100%), url("/brand/app-splash.jpg")',
           }}
           aria-hidden="true"
         />
 
-        <div className="flex flex-col items-center pt-6 text-center">
+        <div className="relative z-20 flex flex-col items-center pt-6 text-center">
           <img
             src="/brand/app-type.png"
             alt="Dartfy"
@@ -57,7 +58,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           />
         </div>
 
-        <div className="space-y-5 pb-4 text-center">
+        <div className="relative z-20 space-y-5 pb-4 text-center">
           <div className="glass-card-neon rounded-3xl p-6">
             <h1 className="font-display text-2xl font-extrabold leading-tight text-white">
               Seu rolê começa aqui
@@ -79,9 +80,13 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   }
 
   // Usuário LOGADO -> Dashboard de Meus Meets
-  const supabase = isSupabaseConfigured ? await createServerSupabaseClient() : null;
-  const { data: participacoes } = supabase
-    ? await supabase
+  const db = isSupabaseAdminConfigured
+    ? createAdminClient()
+    : isSupabaseConfigured
+      ? await createServerSupabaseClient()
+      : null;
+  const { data: participacoes } = db
+    ? await db
         .from("evento_convidados")
         .select(
           `

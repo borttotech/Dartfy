@@ -23,7 +23,8 @@ export async function GET(
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  const { data: evento } = await supabase
+  const db = isSupabaseAdminConfigured ? createAdminClient() : supabase;
+  const { data: evento } = await db
     .from("eventos")
     .select("id, pago, pago_em, mp_payment_id")
     .eq("id", id)

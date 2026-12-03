@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { isSupabaseAdminConfigured } from "@/lib/supabase/env";
 import { calcularValorEvento } from "@/lib/pricing";
 import { AppShell } from "@/components/layout/AppShell";
 import { EventoDetailClient } from "./EventoDetailClient";
@@ -13,9 +15,9 @@ interface EventoPageProps {
 export default async function EventoPage({ params }: EventoPageProps) {
   const { id } = await params;
   const profile = await requireProfile();
-  const supabase = await createServerSupabaseClient();
+  const db = isSupabaseAdminConfigured ? createAdminClient() : await createServerSupabaseClient();
 
-  const { data: evento } = await supabase
+  const { data: evento } = await db
     .from("eventos")
     .select(
       `
@@ -69,6 +71,11 @@ export default async function EventoPage({ params }: EventoPageProps) {
   });
 
   const myGuest = convidados.find((c) => c.user_id === profile.id) ?? null;
+  const isVenueAgent =
+    profile.status === "Estabelecimento" && profile.estabelecimento_id === evento.estabelecimento_id;
+  if (evento.host_id !== profile.id && !myGuest && !isVenueAgent) {
+    notFound();
+  }
   const pricing = calcularValorEvento(convidados.length);
 
   return (

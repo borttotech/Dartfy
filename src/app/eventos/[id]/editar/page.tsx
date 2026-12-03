@@ -1,6 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { isSupabaseAdminConfigured } from "@/lib/supabase/env";
 import { AppShell } from "@/components/layout/AppShell";
 import { EditEventoClient } from "./EditEventoClient";
 
@@ -11,9 +13,9 @@ interface EditarEventoPageProps {
 export default async function EditarEventoPage({ params }: EditarEventoPageProps) {
   const { id } = await params;
   const profile = await requireProfile();
-  const supabase = await createServerSupabaseClient();
+  const db = isSupabaseAdminConfigured ? createAdminClient() : await createServerSupabaseClient();
 
-  const { data: evento } = await supabase
+  const { data: evento } = await db
     .from("eventos")
     .select("id, host_id, estabelecimento_id, data, hora, pago")
     .eq("id", id)
@@ -24,7 +26,7 @@ export default async function EditarEventoPage({ params }: EditarEventoPageProps
     redirect(`/eventos/${id}`);
   }
 
-  const { data: ests } = await supabase
+  const { data: ests } = await db
     .from("estabelecimentos")
     .select("id, nome, tipo, bairro, cidade")
     .eq("ativo", true)

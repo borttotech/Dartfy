@@ -42,7 +42,9 @@ export async function createEventoAction(input: {
   }
 
   const supabase = await createServerSupabaseClient();
-  const { data: est } = await supabase
+  const db = isSupabaseAdminConfigured ? createAdminClient() : supabase;
+
+  const { data: est } = await db
     .from("estabelecimentos")
     .select("id, nome")
     .eq("id", input.estabelecimentoId)
@@ -54,7 +56,7 @@ export async function createEventoAction(input: {
 
   const inviteCode = generateInviteCode8();
 
-  const { data: evento, error: evErr } = await supabase
+  const { data: evento, error: evErr } = await db
     .from("eventos")
     .insert({
       host_id: profile.id,
@@ -71,12 +73,16 @@ export async function createEventoAction(input: {
   }
 
   // Registra o próprio Host como primeiro confirmado com QR Code de uso único
-  await supabase.from("evento_convidados").insert({
+  const { error: guestErr } = await db.from("evento_convidados").insert({
     evento_id: evento.id,
     user_id: profile.id,
     is_host: true,
     qr_token: generateQrToken(),
   });
+
+  if (guestErr) {
+    return { ok: false, error: guestErr.message };
+  }
 
   const smartLink = buildInvitationLink(evento.invite_code);
   const message = `Bora pro Meet no ${est.nome} (${formatEventDate(input.data)} às ${formatEventTime(input.hora)})! Confirme sua presença no Dartfy e garanta sua cortesia:\n${smartLink}`;
@@ -180,8 +186,9 @@ export async function generatePixAction(eventoId: string): Promise<
 > {
   const profile = await requireProfile();
   const supabase = await createServerSupabaseClient();
+  const db = isSupabaseAdminConfigured ? createAdminClient() : supabase;
 
-  const { data: evento } = await supabase
+  const { data: evento } = await db
     .from("eventos")
     .select("id, host_id, pago, estabelecimento:estabelecimentos(nome)")
     .eq("id", eventoId)
@@ -194,7 +201,7 @@ export async function generatePixAction(eventoId: string): Promise<
     return { ok: false, error: "Este evento já está pago!" };
   }
 
-  const { count } = await supabase
+  const { count } = await db
     .from("evento_convidados")
     .select("id", { count: "exact", head: true })
     .eq("evento_id", eventoId);
@@ -250,7 +257,7 @@ export async function generatePixAction(eventoId: string): Promise<
   const testPix = `00020126580014BR.GOV.BCB.PIX0136dartfy-mvp-teste-${eventoId.slice(0, 8)}520400005303986540${(pricing.valorCentavos / 100).toFixed(2)}5802BR5913DARTFY MVP6009SAO PAULO62070503***6304ABCD`;
   const qrDataUrl = await generateQrDataUrl(testPix);
 
-  await supabase
+  await db
     .from("eventos")
     .update({
       valor_centavos: pricing.valorCentavos,
@@ -277,9 +284,9 @@ export async function confirmTestPixAction(
     return { ok: false, error: "Simulação desativada em produção (Mercado Pago ativo)." };
   }
   const profile = await requireProfile();
-  const supabase = await createServerSupabaseClient();
+  const db = isSupabaseAdminConfigured ? createAdminClient() : await createServerSupabaseClient();
 
-  const { error } = await supabase
+  const { error } = await db
     .from("eventos")
     .update({
       pago: true,
@@ -303,9 +310,9 @@ export async function rateEventoAction(
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const profile = await requireProfile();
   const safeNota = Math.min(5, Math.max(1, Math.round(nota)));
-  const supabase = await createServerSupabaseClient();
+  const db = isSupabaseAdminConfigured ? createAdminClient() : await createServerSupabaseClient();
 
-  const { error } = await supabase
+  const { error } = await db
     .from("eventos")
     .update({ nota: safeNota, feito: true })
     .eq("id", eventoId)
