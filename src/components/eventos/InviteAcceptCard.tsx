@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { acceptInviteAction } from "@/app/actions/eventos";
+import { VenueLogo, getFallbackPerkPhoto } from "@/components/ui/VenueLogo";
 import { formatEventDate, formatEventTime } from "@/lib/format";
 import type { PublicInviteData } from "@/lib/types";
 
@@ -45,13 +46,24 @@ export function InviteAcceptCard({ invite, currentUserId }: InviteAcceptCardProp
           </span>
         </div>
 
-        <h1 className="mt-3 font-display text-2xl font-extrabold text-white">
-          {invite.estabelecimento.nome}
-        </h1>
-        <p className="mt-1 text-xs text-white/75">
-          {invite.estabelecimento.tipo} · {invite.estabelecimento.endereco} —{" "}
-          {invite.estabelecimento.bairro}, {invite.estabelecimento.cidade}/{invite.estabelecimento.uf}
-        </p>
+        <div className="mt-3 flex items-start gap-3">
+          <VenueLogo
+            nome={invite.estabelecimento.nome}
+            logoUrl={invite.estabelecimento.logo_url}
+            tipo={invite.estabelecimento.tipo}
+            size="md"
+          />
+          <div className="min-w-0">
+            <h1 className="font-display text-2xl font-extrabold text-white">
+              {invite.estabelecimento.nome}
+            </h1>
+            <p className="mt-0.5 text-xs text-white/75">
+              {invite.estabelecimento.tipo} · {invite.estabelecimento.endereco} —{" "}
+              {invite.estabelecimento.bairro}, {invite.estabelecimento.cidade}/
+              {invite.estabelecimento.uf}
+            </p>
+          </div>
+        </div>
 
         {error && (
           <p className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs text-rose-200">
@@ -131,17 +143,17 @@ export function InviteAcceptCard({ invite, currentUserId }: InviteAcceptCardProp
                     key={c.id}
                     className="flex items-start gap-3 rounded-2xl border border-[#00f5a0]/25 bg-[#00f5a0]/8 p-3"
                   >
-                    {c.foto_url ? (
-                      <img
-                        src={c.foto_url}
-                        alt={c.descricao}
-                        className="h-12 w-12 shrink-0 rounded-xl object-cover"
-                      />
-                    ) : (
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#00f5a0]/20 text-lg">
-                        🍸
-                      </span>
-                    )}
+                    <img
+                      src={
+                        c.foto_url ||
+                        getFallbackPerkPhoto(
+                          invite.estabelecimento.nome,
+                          invite.estabelecimento.tipo,
+                        )
+                      }
+                      alt={c.descricao}
+                      className="h-14 w-14 shrink-0 rounded-xl border border-white/15 object-cover"
+                    />
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-white">{c.descricao}</p>
                       {c.condicao && <p className="mt-0.5 text-xs text-white/65">{c.condicao}</p>}

@@ -35,21 +35,48 @@ export async function createEstabelecimentoAction(
     .map((s) => s.trim())
     .filter(Boolean);
 
+  let logoUrl: string | null = null;
+  const logoFile = formData.get("logo");
+  if (logoFile instanceof File && logoFile.size > 0) {
+    if (logoFile.size > 5 * 1024 * 1024) {
+      return { ok: false, error: "A logo deve ter no máximo 5 MB." };
+    }
+    const ext = logoFile.name.split(".").pop()?.toLowerCase() || "png";
+    const safeExt = ["jpg", "jpeg", "png", "webp"].includes(ext) ? ext : "png";
+    const filePath = `${profile.id}/logo-${Date.now()}.${safeExt}`;
+
+    const { error: upErr } = await supabase.storage
+      .from("logos")
+      .upload(filePath, logoFile, { upsert: true, contentType: logoFile.type || "image/png" });
+
+    if (upErr) {
+      return { ok: false, error: `Erro ao enviar logo: ${upErr.message}` };
+    }
+
+    const { data: pub } = supabase.storage.from("logos").getPublicUrl(filePath);
+    logoUrl = pub.publicUrl;
+  }
+
+  const insertPayload: Record<string, unknown> = {
+    nome,
+    cnpj,
+    nome_contato: nomeContato,
+    whatsapp,
+    endereco,
+    bairro,
+    cidade,
+    uf,
+    redes_sociais: redesSociais,
+    tipo,
+    embaixador_id: profile.id,
+  };
+  if (logoUrl) {
+    insertPayload.logo_url = logoUrl;
+  }
+
   const { data, error } = await supabase
     .from("estabelecimentos")
-    .insert({
-      nome,
-      cnpj,
-      nome_contato: nomeContato,
-      whatsapp,
-      endereco,
-      bairro,
-      cidade,
-      uf,
-      redes_sociais: redesSociais,
-      tipo,
-      embaixador_id: profile.id,
-    })
+    .insert(insertPayload)
     .select("id")
     .single();
 

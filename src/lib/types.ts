@@ -41,6 +41,7 @@ export interface Cortesia {
 export interface Estabelecimento {
   id: string;
   nome: string;
+  logo_url?: string | null;
   cnpj: string;
   nome_contato: string;
   whatsapp: string;
@@ -104,6 +105,7 @@ export interface PublicInviteData {
   estabelecimento: {
     id: string;
     nome: string;
+    logo_url?: string | null;
     tipo: EstabelecimentoTipo;
     endereco: string;
     bairro: string;

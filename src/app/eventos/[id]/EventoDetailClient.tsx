@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { rateEventoAction } from "@/app/actions/eventos";
+import { VenueLogo, getFallbackPerkPhoto } from "@/components/ui/VenueLogo";
 import { buildInvitationLink, formatEventDate, formatEventTime } from "@/lib/format";
 import type { Cortesia, Estabelecimento } from "@/lib/types";
 
@@ -86,14 +87,24 @@ export function EventoDetailClient({
           </span>
         </div>
 
-        <h1 className="mt-3 font-display text-2xl font-extrabold text-white">
-          {estabelecimento.nome}
-        </h1>
-        <p className="mt-1 text-xs text-white/75">
-          {estabelecimento.tipo} · {estabelecimento.endereco}, {estabelecimento.bairro} —{" "}
-          {estabelecimento.cidade}/{estabelecimento.uf}
-        </p>
-        <p className="mt-1 text-xs text-white/60">Organizado por {hostNome}</p>
+        <div className="mt-3 flex items-start gap-3">
+          <VenueLogo
+            nome={estabelecimento.nome}
+            logoUrl={estabelecimento.logo_url}
+            tipo={estabelecimento.tipo}
+            size="md"
+          />
+          <div className="min-w-0">
+            <h1 className="font-display text-2xl font-extrabold text-white">
+              {estabelecimento.nome}
+            </h1>
+            <p className="mt-0.5 text-xs text-white/75">
+              {estabelecimento.tipo} · {estabelecimento.endereco}, {estabelecimento.bairro} —{" "}
+              {estabelecimento.cidade}/{estabelecimento.uf}
+            </p>
+            <p className="mt-0.5 text-xs text-white/60">Organizado por {hostNome}</p>
+          </div>
+        </div>
 
         {/* Ações pré-pagamento (Host) — cada processo em sua página */}
         {!evento.pago && isHost && (
@@ -161,17 +172,13 @@ export function EventoDetailClient({
                 key={c.id}
                 className="flex items-start gap-3 rounded-2xl border border-[#00f5a0]/20 bg-[#00f5a0]/8 p-3"
               >
-                {c.foto_url ? (
-                  <img
-                    src={c.foto_url}
-                    alt={c.descricao}
-                    className="h-12 w-12 shrink-0 rounded-xl object-cover"
-                  />
-                ) : (
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#00f5a0]/20 text-lg">
-                    🍸
-                  </span>
-                )}
+                <img
+                  src={
+                    c.foto_url || getFallbackPerkPhoto(estabelecimento.nome, estabelecimento.tipo)
+                  }
+                  alt={c.descricao}
+                  className="h-14 w-14 shrink-0 rounded-xl border border-white/15 object-cover"
+                />
                 <div>
                   <p className="text-sm font-semibold text-white">{c.descricao}</p>
                   {c.condicao && <p className="mt-0.5 text-xs text-white/65">{c.condicao}</p>}

@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { createEventoAction } from "@/app/actions/eventos";
+import { VenueLogo, getFallbackPerkPhoto } from "@/components/ui/VenueLogo";
 import { ESTABELECIMENTO_TIPOS, type Estabelecimento, type EstabelecimentoTipo } from "@/lib/types";
 import type { WhatsAppSendResult } from "@/lib/whatsapp";
 
@@ -143,33 +144,69 @@ export function CreateEventoForm({ estabelecimentos }: CreateEventoFormProps) {
             Nenhum estabelecimento encontrado nesta categoria.
           </div>
         ) : (
-          <div className="grid gap-2.5">
+          <div className="grid gap-3">
             {filtrados.map((est) => {
               const selected = est.id === estabelecimentoId;
+              const cortesias = est.cortesias ?? [];
               return (
                 <button
                   key={est.id}
                   type="button"
                   onClick={() => setEstabelecimentoId(est.id)}
-                  className={`rounded-2xl p-4 text-left transition ${
+                  className={`rounded-3xl p-4 text-left transition ${
                     selected
                       ? "glass-card-neon ring-2 ring-[#ff2d95]"
                       : "glass-card hover:border-white/25"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-display text-base font-bold text-white">{est.nome}</span>
-                    <span className="rounded-full bg-[#00e5ff]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#00e5ff]">
-                      {est.tipo}
-                    </span>
+                  {/* Cabeçalho do Estabelecimento com Logo Marca */}
+                  <div className="flex items-start gap-3">
+                    <VenueLogo nome={est.nome} logoUrl={est.logo_url} tipo={est.tipo} size="md" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate font-display text-base font-bold text-white">
+                          {est.nome}
+                        </span>
+                        <span className="shrink-0 rounded-full bg-[#00e5ff]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#00e5ff]">
+                          {est.tipo}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-white/70">
+                        {est.endereco} · {est.bairro}, {est.cidade}/{est.uf}
+                      </p>
+                    </div>
                   </div>
-                  <p className="mt-1 text-xs text-white/70">
-                    {est.endereco} · {est.bairro}, {est.cidade}/{est.uf}
-                  </p>
-                  {est.cortesias && est.cortesias.length > 0 && (
-                    <p className="mt-2 text-xs font-medium text-[#00f5a0]">
-                      🍸 Cortesia: {est.cortesias[0].descricao}
-                    </p>
+
+                  {/* Fotos e informações detalhadas das Cortesias */}
+                  {cortesias.length > 0 && (
+                    <div className="mt-3.5 space-y-2 border-t border-white/10 pt-3">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#00f5a0]">
+                        Cortesia(s) disponível(is)
+                      </p>
+                      {cortesias.map((c) => (
+                        <div
+                          key={c.id}
+                          className="flex items-center gap-3 rounded-2xl border border-[#00f5a0]/20 bg-black/30 p-2.5"
+                        >
+                          <img
+                            src={c.foto_url || getFallbackPerkPhoto(est.nome, est.tipo)}
+                            alt={c.descricao}
+                            loading="lazy"
+                            className="h-16 w-16 shrink-0 rounded-xl border border-white/15 object-cover"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-bold leading-snug text-white">
+                              {c.descricao}
+                            </p>
+                            {c.condicao && (
+                              <p className="mt-1 text-[11px] leading-snug text-white/65">
+                                {c.condicao}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 </button>
               );

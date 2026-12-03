@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createCortesiaAction, createEstabelecimentoAction } from "@/app/actions/embaixador";
+import { VenueLogo } from "@/components/ui/VenueLogo";
 import { ESTABELECIMENTO_TIPOS, type Estabelecimento } from "@/lib/types";
 
 export function EmbaixadorPanel({ estabelecimentos }: { estabelecimentos: Estabelecimento[] }) {
@@ -180,6 +181,18 @@ export function EmbaixadorPanel({ estabelecimentos }: { estabelecimentos: Estabe
             />
           </div>
 
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-white/85">
+              Logo Marca do Estabelecimento (opcional)
+            </label>
+            <input
+              name="logo"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="input-neon text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#ff2d95]/20 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-[#ff2d95]"
+            />
+          </div>
+
           <button
             type="submit"
             disabled={isPending}
@@ -255,19 +268,22 @@ export function EmbaixadorPanel({ estabelecimentos }: { estabelecimentos: Estabe
           Estabelecimentos Parceiros ({estabelecimentos.length})
         </h2>
         {estabelecimentos.map((e) => (
-          <div key={e.id} className="glass-card rounded-2xl p-4">
-            <div className="flex items-center justify-between gap-2">
-              <p className="font-display text-base font-bold text-white">{e.nome}</p>
-              <span className="rounded-full bg-[#00e5ff]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#00e5ff]">
-                {e.tipo}
-              </span>
+          <div key={e.id} className="glass-card flex items-start gap-3 rounded-2xl p-4">
+            <VenueLogo nome={e.nome} logoUrl={e.logo_url} tipo={e.tipo} size="sm" />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <p className="truncate font-display text-base font-bold text-white">{e.nome}</p>
+                <span className="shrink-0 rounded-full bg-[#00e5ff]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#00e5ff]">
+                  {e.tipo}
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs text-white/65">
+                {e.endereco} · {e.bairro}, {e.cidade}/{e.uf}
+              </p>
+              <p className="mt-1 text-xs text-[#00f5a0]">
+                {(e.cortesias ?? []).length} cortesia(s) cadastrada(s)
+              </p>
             </div>
-            <p className="mt-0.5 text-xs text-white/65">
-              {e.endereco} · {e.bairro}, {e.cidade}/{e.uf}
-            </p>
-            <p className="mt-1 text-xs text-[#00f5a0]">
-              {(e.cortesias ?? []).length} cortesia(s) cadastrada(s)
-            </p>
           </div>
         ))}
       </section>

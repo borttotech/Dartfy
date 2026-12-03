@@ -124,6 +124,8 @@ As Tabelas relacionais serão construídas no Supabase, conforme o que já está
 
 &#x09;Nome, Text, Required
 
+&#x09;Logo, Image
+
 &#x09;CNPJ, Text, Required
 
 &#x09;Nome\_Contato, Text, Required
