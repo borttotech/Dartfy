@@ -61,10 +61,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" className={`${jakarta.variable} ${outfit.variable}`}>
       <body className="font-sans antialiased selection:bg-[#ff2d95] selection:text-white">
-        <div className="dartfy-bg" aria-hidden="true" />
-        <div className="relative z-10 min-h-dvh">
-          <PwaInstallPrompt />
-          {children}
+        <div className="dartfy-stage">
+          <div className="dartfy-stage-bg" aria-hidden="true" />
+          <div className="relative z-10 min-h-dvh">
+            <PwaInstallPrompt />
+            {children}
+          </div>
         </div>
       </body>
     </html>

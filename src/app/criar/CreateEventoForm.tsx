@@ -216,7 +216,7 @@ export function CreateEventoForm({ estabelecimentos }: CreateEventoFormProps) {
       </div>
 
       {/* Data e Hora */}
-      <div className="glass-card grid grid-cols-2 gap-3 rounded-3xl p-4">
+      <div className="glass-card grid grid-cols-1 gap-3 rounded-3xl p-4 min-[360px]:grid-cols-2">
         <div>
           <label className="mb-1.5 block text-xs font-semibold text-white/85">2. Data</label>
           <input

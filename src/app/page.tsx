@@ -36,38 +36,33 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   const profile = await getCurrentProfile();
 
-  // PRIMEIRA PÁGINA (Visitante): Splash Screen exclusiva + Slogan simplificado + botão Entrar
+  // PRIMEIRA PÁGINA (Visitante): Splash Screen exclusiva SEM CORTES + Slogan simplificado + botão Entrar
   if (!profile) {
     return (
-      <main className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between overflow-hidden px-5 py-8">
+      <main className="relative flex min-h-dvh w-full flex-col justify-between overflow-hidden px-3.5 py-6 min-[360px]:px-5 min-[360px]:py-8">
         {/* Splash Screen visível apenas nesta primeira página */}
-        <div
-          className="fixed inset-0 z-10 bg-[#070611] bg-cover bg-center bg-no-repeat"
-          style={{
-            backgroundImage:
-              'linear-gradient(180deg, rgba(7,6,17,0.22) 0%, rgba(7,6,17,0.38) 55%, rgba(7,6,17,0.88) 100%), url("/brand/app-splash.jpg")',
-          }}
-          aria-hidden="true"
-        />
+        <div className="dartfy-splash-bg" aria-hidden="true" />
 
-        <div className="relative z-20 flex flex-col items-center pt-6 text-center">
+        <div className="relative z-20 flex flex-col items-center pt-4 text-center">
           <img
             src="/brand/app-type.png"
             alt="Dartfy"
-            className="h-14 w-auto object-contain drop-shadow-[0_0_24px_rgba(255,45,149,0.6)]"
+            className="h-12 w-auto object-contain drop-shadow-[0_0_24px_rgba(255,45,149,0.6)] min-[360px]:h-14"
           />
         </div>
 
-        <div className="relative z-20 space-y-5 pb-4 text-center">
-          <div className="glass-card-neon rounded-3xl p-6">
-            <h1 className="font-display text-2xl font-extrabold leading-tight text-white">
+        <div className="relative z-20 space-y-4 pb-3 text-center">
+          <div className="glass-card-neon rounded-3xl p-4 min-[360px]:p-6">
+            <h1 className="font-display text-xl font-extrabold leading-tight text-white min-[360px]:text-2xl">
               Seu rolê começa aqui
             </h1>
-            <p className="mt-2.5 text-sm leading-relaxed text-white/85">{SITE_TAGLINE}</p>
+            <p className="mt-2 text-xs leading-relaxed text-white/85 min-[360px]:text-sm">
+              {SITE_TAGLINE}
+            </p>
 
             <Link
               href="/entrar"
-              className="btn-neon-pink mt-6 flex w-full items-center justify-center rounded-2xl px-5 py-4 text-base"
+              className="btn-neon-pink mt-5 flex w-full items-center justify-center rounded-2xl px-4 py-3.5 text-sm min-[360px]:text-base"
             >
               Começar com WhatsApp
             </Link>

@@ -25,48 +25,50 @@ export function AppShell({ profile, children }: AppShellProps) {
   ];
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col pb-24">
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#070611]/80 px-4 py-3 backdrop-blur-xl">
-        <div className="flex items-center justify-between gap-3">
-          <Link href="/" className="flex items-center gap-2.5">
+    <div className="flex min-h-dvh w-full flex-col pb-24">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#070611]/82 px-3 py-2.5 backdrop-blur-xl min-[360px]:px-4 min-[360px]:py-3">
+        <div className="flex items-center justify-between gap-2">
+          <Link href="/" className="flex shrink-0 items-center gap-2">
             <img
               src="/brand/app-type.png"
               alt="Dartfy"
-              className="h-8 w-auto object-contain"
+              className="h-7 w-auto object-contain min-[360px]:h-8"
             />
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-1.5 min-[360px]:gap-2">
             {profile.status !== "Normal" && (
-              <span className="rounded-full border border-[#00e5ff]/40 bg-[#00e5ff]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#00e5ff]">
+              <span className="hidden rounded-full border border-[#00e5ff]/40 bg-[#00e5ff]/15 px-2 py-0.5 text-[10px] font-semibold text-[#00e5ff] min-[360px]:inline-block">
                 {profile.status}
               </span>
             )}
             <Link
               href="/perfil"
-              className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1 pl-1.5 pr-3 text-xs font-medium text-white/90 hover:border-[#ff2d95]/50"
+              className="flex min-w-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 py-1 pl-1 pr-2.5 text-xs font-medium text-white/90 hover:border-[#ff2d95]/50 min-[360px]:gap-2 min-[360px]:pl-1.5 min-[360px]:pr-3"
             >
               {profile.foto_url ? (
                 <img
                   src={profile.foto_url}
                   alt={profile.nome}
-                  className="h-6 w-6 rounded-full object-cover"
+                  className="h-6 w-6 shrink-0 rounded-full object-cover"
                 />
               ) : (
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-[#ff2d95] to-[#9d4edd] text-[11px] font-bold text-white">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ff2d95] to-[#9d4edd] text-[11px] font-bold text-white">
                   {profile.nome.slice(0, 1).toUpperCase()}
                 </span>
               )}
-              <span className="max-w-[100px] truncate">{profile.nome.split(" ")[0]}</span>
+              <span className="max-w-[78px] truncate min-[360px]:max-w-[100px]">
+                {profile.nome.split(" ")[0]}
+              </span>
             </Link>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 px-4 pt-5">{children}</main>
+      <main className="flex-1 px-3 pt-4 min-[360px]:px-4 min-[360px]:pt-5">{children}</main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#070611]/92 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-2xl items-center justify-around px-2 py-2">
+      <nav className="fixed bottom-0 left-1/2 z-40 w-full max-w-[var(--stage-max-w)] -translate-x-1/2 border-t border-white/10 bg-[#070611]/92 backdrop-blur-xl">
+        <div className="flex items-center justify-around px-1.5 py-2 min-[360px]:px-2">
           {navItems.map((item) => {
             const active =
               item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
@@ -74,14 +76,14 @@ export function AppShell({ profile, children }: AppShellProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold transition ${
+                className={`flex flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-[10px] font-semibold transition min-[360px]:px-3 min-[360px]:text-[11px] ${
                   active
                     ? "bg-[#ff2d95]/20 text-[#ff2d95]"
                     : "text-white/65 hover:text-white"
                 }`}
               >
                 <span className="text-base leading-none">{item.icon}</span>
-                <span>{item.label}</span>
+                <span className="whitespace-nowrap">{item.label}</span>
               </Link>
             );
           })}

@@ -106,7 +106,7 @@ export function ProfileForm({ profile }: { profile: UserProfile }) {
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
           <div>
             <label className="mb-1 block text-xs font-semibold text-white/85">Sexo</label>
             <select name="sexo" defaultValue={profile.sexo ?? ""} className="input-neon">

@@ -87,7 +87,7 @@ export function PwaInstallPrompt() {
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-20 z-50 mx-auto max-w-md px-4 sm:bottom-5">
+    <div className="fixed bottom-20 left-1/2 z-50 w-full max-w-[var(--stage-max-w)] -translate-x-1/2 px-3">
       <div className="glass-card-neon flex items-center gap-3 rounded-2xl p-3.5">
         <img
           src="/brand/app-icon-192.png"

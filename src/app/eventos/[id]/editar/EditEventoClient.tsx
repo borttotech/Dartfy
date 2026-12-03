@@ -90,7 +90,7 @@ export function EditEventoClient({
           </select>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-white/85">Data</label>
             <input
