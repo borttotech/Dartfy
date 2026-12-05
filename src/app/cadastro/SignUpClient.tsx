@@ -105,6 +105,7 @@ export function SignUpClient({
               type="text"
               required
               autoFocus
+              maxLength={60}
               value={nome}
               onChange={(e) => setNome(e.target.value)}
               placeholder="Ex: Victor, Ana Paula..."
@@ -120,6 +121,7 @@ export function SignUpClient({
               type="password"
               required
               minLength={6}
+              maxLength={72}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••"

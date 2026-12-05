@@ -208,6 +208,7 @@ export function EstabelecimentoPanel({
         >
           <input
             type="text"
+            maxLength={40}
             value={manualCode}
             onChange={(e) => setManualCode(e.target.value.toUpperCase())}
             placeholder="Ou digite o código do QR..."

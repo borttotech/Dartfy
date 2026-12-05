@@ -4,12 +4,15 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createCortesiaAction, createEstabelecimentoAction } from "@/app/actions/embaixador";
 import { VenueLogo } from "@/components/ui/VenueLogo";
+import { formatCNPJ, formatWhatsApp } from "@/lib/format";
 import { ESTABELECIMENTO_TIPOS, type Estabelecimento } from "@/lib/types";
 
 export function EmbaixadorPanel({ estabelecimentos }: { estabelecimentos: Estabelecimento[] }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [tab, setTab] = useState<"estabelecimento" | "cortesia">("estabelecimento");
+  const [cnpj, setCnpj] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
@@ -27,6 +30,8 @@ export function EmbaixadorPanel({ estabelecimentos }: { estabelecimentos: Estabe
         return;
       }
       form.reset();
+      setCnpj("");
+      setWhatsapp("");
       setSuccess("Estabelecimento cadastrado com sucesso!");
       router.refresh();
     });
@@ -116,7 +121,13 @@ export function EmbaixadorPanel({ estabelecimentos }: { estabelecimentos: Estabe
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-semibold text-white/85">Nome *</label>
-              <input name="nome" required placeholder="Ex: Bar do Neon" className="input-neon" />
+              <input
+                name="nome"
+                required
+                maxLength={80}
+                placeholder="Ex: Bar do Neon"
+                className="input-neon"
+              />
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-white/85">Tipo *</label>
@@ -133,13 +144,28 @@ export function EmbaixadorPanel({ estabelecimentos }: { estabelecimentos: Estabe
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-semibold text-white/85">CNPJ *</label>
-              <input name="cnpj" required placeholder="00.000.000/0001-00" className="input-neon" />
+              <input
+                name="cnpj"
+                required
+                inputMode="numeric"
+                maxLength={18}
+                value={cnpj}
+                onChange={(e) => setCnpj(formatCNPJ(e.target.value))}
+                placeholder="00.000.000/0001-00"
+                className="input-neon"
+              />
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-white/85">
                 Nome do Contato *
               </label>
-              <input name="nome_contato" required placeholder="Responsável" className="input-neon" />
+              <input
+                name="nome_contato"
+                required
+                maxLength={60}
+                placeholder="Responsável"
+                className="input-neon"
+              />
             </div>
           </div>
 
@@ -147,22 +173,50 @@ export function EmbaixadorPanel({ estabelecimentos }: { estabelecimentos: Estabe
             <label className="mb-1 block text-xs font-semibold text-white/85">
               WhatsApp do Estabelecimento *
             </label>
-            <input name="whatsapp" required placeholder="(11) 99999-9999" className="input-neon" />
+            <input
+              name="whatsapp"
+              type="tel"
+              inputMode="numeric"
+              required
+              maxLength={15}
+              value={whatsapp}
+              onChange={(e) => setWhatsapp(formatWhatsApp(e.target.value))}
+              placeholder="(41) 99999-9999"
+              className="input-neon"
+            />
           </div>
 
           <div>
             <label className="mb-1 block text-xs font-semibold text-white/85">Endereço *</label>
-            <input name="endereco" required placeholder="Rua, número" className="input-neon" />
+            <input
+              name="endereco"
+              required
+              maxLength={120}
+              placeholder="Rua, número"
+              className="input-neon"
+            />
           </div>
 
           <div className="grid grid-cols-3 gap-3">
             <div>
               <label className="mb-1 block text-xs font-semibold text-white/85">Bairro *</label>
-              <input name="bairro" required placeholder="Pinheiros" className="input-neon" />
+              <input
+                name="bairro"
+                required
+                maxLength={60}
+                placeholder="Pinheiros"
+                className="input-neon"
+              />
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-white/85">Cidade *</label>
-              <input name="cidade" required placeholder="São Paulo" className="input-neon" />
+              <input
+                name="cidade"
+                required
+                maxLength={80}
+                placeholder="São Paulo"
+                className="input-neon"
+              />
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-white/85">UF *</label>
@@ -176,6 +230,7 @@ export function EmbaixadorPanel({ estabelecimentos }: { estabelecimentos: Estabe
             </label>
             <input
               name="redes_sociais"
+              maxLength={240}
               placeholder="@bardoneon, https://instagram.com/bardoneon"
               className="input-neon"
             />
@@ -204,6 +259,7 @@ export function EmbaixadorPanel({ estabelecimentos }: { estabelecimentos: Estabe
               </label>
               <input
                 name="cortesia_descricao"
+                maxLength={200}
                 placeholder="Ex: 1 Chopp 400ml ou 1 Caipirinha da casa"
                 className="input-neon"
               />
@@ -212,6 +268,7 @@ export function EmbaixadorPanel({ estabelecimentos }: { estabelecimentos: Estabe
               <label className="mb-1 block text-xs font-semibold text-white/85">Condição</label>
               <input
                 name="cortesia_condicao"
+                maxLength={200}
                 placeholder="Ex: Válido mediante QR Code Dartfy no evento pago"
                 className="input-neon"
               />
@@ -262,6 +319,7 @@ export function EmbaixadorPanel({ estabelecimentos }: { estabelecimentos: Estabe
               name="descricao"
               required
               rows={3}
+              maxLength={200}
               placeholder="Ex: 1 Gin Tônica da casa ou 1 Chopp 400ml"
               className="input-neon"
             />
@@ -271,6 +329,7 @@ export function EmbaixadorPanel({ estabelecimentos }: { estabelecimentos: Estabe
             <label className="mb-1 block text-xs font-semibold text-white/85">Condição</label>
             <input
               name="condicao"
+              maxLength={200}
               placeholder="Ex: Válido mediante QR Code Dartfy no evento pago"
               className="input-neon"
             />

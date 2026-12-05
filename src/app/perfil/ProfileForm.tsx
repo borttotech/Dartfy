@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { updateProfileAction } from "@/app/actions/perfil";
 import { signOutAction } from "@/app/actions/auth";
-import { formatWhatsApp } from "@/lib/format";
+import { formatCPF, formatWhatsApp } from "@/lib/format";
 import { SEXO_OPCOES, type UserProfile } from "@/lib/types";
 
 const PREFERENCIAS_OPCOES = [
@@ -24,6 +24,7 @@ export function ProfileForm({ profile }: { profile: UserProfile }) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [cpf, setCpf] = useState(profile.cpf ? formatCPF(profile.cpf) : "");
   const [selectedPrefs, setSelectedPrefs] = useState<string[]>(profile.preferencias ?? []);
 
   function togglePref(pref: string) {
@@ -134,7 +135,14 @@ export function ProfileForm({ profile }: { profile: UserProfile }) {
           <label className="mb-1 block text-xs font-semibold text-white/85">
             Como quer ser chamado?
           </label>
-          <input name="nome" type="text" required defaultValue={profile.nome} className="input-neon" />
+          <input
+            name="nome"
+            type="text"
+            required
+            maxLength={60}
+            defaultValue={profile.nome}
+            className="input-neon"
+          />
         </div>
 
         <div>
@@ -180,6 +188,7 @@ export function ProfileForm({ profile }: { profile: UserProfile }) {
             <input
               name="email"
               type="email"
+              maxLength={120}
               defaultValue={profile.email ?? ""}
               placeholder="voce@email.com"
               className="input-neon"
@@ -191,7 +200,9 @@ export function ProfileForm({ profile }: { profile: UserProfile }) {
               name="cpf"
               type="text"
               inputMode="numeric"
-              defaultValue={profile.cpf ?? ""}
+              maxLength={14}
+              value={cpf}
+              onChange={(e) => setCpf(formatCPF(e.target.value))}
               placeholder="000.000.000-00"
               className="input-neon"
             />
@@ -204,6 +215,7 @@ export function ProfileForm({ profile }: { profile: UserProfile }) {
             <input
               name="cidade"
               type="text"
+              maxLength={80}
               defaultValue={profile.cidade ?? ""}
               placeholder="São Paulo"
               className="input-neon"

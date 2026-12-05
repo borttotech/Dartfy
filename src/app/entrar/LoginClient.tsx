@@ -134,6 +134,7 @@ export function LoginClient({
                   inputMode="numeric"
                   required
                   autoFocus
+                  maxLength={15}
                   value={whatsapp}
                   onChange={(e) => setWhatsapp(formatWhatsApp(e.target.value))}
                   placeholder="(41) 99999-9999"
@@ -182,6 +183,7 @@ export function LoginClient({
                   type="password"
                   required
                   autoFocus
+                  maxLength={72}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Sua senha"
