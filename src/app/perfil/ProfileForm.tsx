@@ -53,32 +53,46 @@ export function ProfileForm({ profile }: { profile: UserProfile }) {
 
   return (
     <div className="space-y-5">
-      <div className="glass-card-neon flex items-center justify-between gap-3 rounded-3xl p-5">
-        <div className="flex items-center gap-3">
+      <div className="glass-card-neon flex items-center justify-between gap-2.5 rounded-3xl p-4 min-[360px]:p-5">
+        <div className="flex min-w-0 items-center gap-3">
           {profile.foto_url ? (
             <img
               src={profile.foto_url}
               alt={profile.nome}
-              className="h-14 w-14 rounded-2xl border border-white/20 object-cover"
+              className="h-14 w-14 shrink-0 rounded-2xl border border-white/20 object-cover"
             />
           ) : (
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#ff2d95] to-[#9d4edd] font-display text-xl font-extrabold text-white">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#ff2d95] to-[#9d4edd] font-display text-xl font-extrabold text-white">
               {profile.nome.slice(0, 1).toUpperCase()}
             </span>
           )}
-          <div>
-            <h1 className="font-display text-xl font-bold text-white">{profile.nome}</h1>
-            <p className="text-xs text-white/70">{formatWhatsApp(profile.whatsapp)}</p>
+          <div className="min-w-0">
+            <h1 className="truncate font-display text-lg font-bold text-white min-[360px]:text-xl">
+              {profile.nome}
+            </h1>
+            <p className="whitespace-nowrap text-xs font-medium text-white/80">
+              {formatWhatsApp(profile.whatsapp)}
+            </p>
           </div>
         </div>
         <span
-          className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+          className={`flex shrink-0 flex-col items-center justify-center rounded-2xl px-2.5 py-1.5 text-center text-[10px] font-extrabold leading-tight tracking-wide ${
             profile.onboarded
               ? "bg-[#00f5a0]/20 text-[#00f5a0]"
               : "bg-amber-400/20 text-amber-200"
           }`}
         >
-          {profile.onboarded ? "ON BOARD ✓" : "COMPLETAR PERFIL"}
+          {profile.onboarded ? (
+            <>
+              <span>ON</span>
+              <span>BOARD ✓</span>
+            </>
+          ) : (
+            <>
+              <span>COMPLETAR</span>
+              <span>PERFIL</span>
+            </>
+          )}
         </span>
       </div>
 
