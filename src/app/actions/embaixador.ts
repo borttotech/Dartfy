@@ -84,6 +84,36 @@ export async function createEstabelecimentoAction(
     return { ok: false, error: error?.message ?? "Erro ao cadastrar estabelecimento." };
   }
 
+  // Se o Embaixador já informou uma cortesia inicial junto com o parceiro, cadastra na hora
+  const cortesiaDescricao = String(formData.get("cortesia_descricao") ?? "").trim();
+  const cortesiaCondicao = String(formData.get("cortesia_condicao") ?? "").trim();
+  if (cortesiaDescricao) {
+    let cortesiaFotoUrl: string | null = null;
+    const cortesiaFoto = formData.get("cortesia_foto");
+    if (cortesiaFoto instanceof File && cortesiaFoto.size > 0 && cortesiaFoto.size <= 5 * 1024 * 1024) {
+      const ext = cortesiaFoto.name.split(".").pop()?.toLowerCase() || "jpg";
+      const safeExt = ["jpg", "jpeg", "png", "webp"].includes(ext) ? ext : "jpg";
+      const filePath = `${data.id}/cortesia-${Date.now()}.${safeExt}`;
+      const { error: cUpErr } = await supabase.storage
+        .from("cortesias")
+        .upload(filePath, cortesiaFoto, {
+          upsert: true,
+          contentType: cortesiaFoto.type || "image/jpeg",
+        });
+      if (!cUpErr) {
+        const { data: cPub } = supabase.storage.from("cortesias").getPublicUrl(filePath);
+        cortesiaFotoUrl = cPub.publicUrl;
+      }
+    }
+
+    await supabase.from("cortesias").insert({
+      estabelecimento_id: data.id,
+      descricao: cortesiaDescricao,
+      condicao: cortesiaCondicao,
+      foto_url: cortesiaFotoUrl,
+    });
+  }
+
   revalidatePath("/embaixador");
   revalidatePath("/criar");
   return { ok: true, id: data.id };

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { updateProfileAction } from "@/app/actions/perfil";
 import { signOutAction } from "@/app/actions/auth";
 import { formatWhatsApp } from "@/lib/format";
@@ -80,6 +81,32 @@ export function ProfileForm({ profile }: { profile: UserProfile }) {
           {profile.onboarded ? "ON BOARD ✓" : "COMPLETAR PERFIL"}
         </span>
       </div>
+
+      {/* Botão exclusivo para Embaixador (Ambassador): Cadastro de Novos Parceiros + Cortesia */}
+      {profile.status === "Embaixador" && (
+        <div className="glass-card-neon rounded-3xl p-5">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#00e5ff]">
+                Área do Embaixador
+              </p>
+              <p className="mt-0.5 font-display text-base font-bold text-white">
+                Cadastrar Novos Parceiros
+              </p>
+              <p className="mt-0.5 text-xs text-white/75">
+                Adicione novos estabelecimentos parceiros e suas cortesias no Dartfy.
+              </p>
+            </div>
+            <span className="text-2xl">🌟</span>
+          </div>
+          <Link
+            href="/embaixador"
+            className="btn-neon-cyan mt-4 flex w-full items-center justify-center rounded-2xl px-4 py-3 text-sm"
+          >
+            Cadastrar Novo Parceiro + Cortesia
+          </Link>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="glass-card space-y-4 rounded-3xl p-5">
         <div>

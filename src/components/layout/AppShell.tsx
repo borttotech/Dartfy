@@ -18,9 +18,6 @@ export function AppShell({ profile, children }: AppShellProps) {
     ...(profile.status === "Estabelecimento"
       ? [{ href: "/estabelecimento", label: "Painel Bar", icon: "📷" }]
       : []),
-    ...(profile.status === "Embaixador"
-      ? [{ href: "/embaixador", label: "Embaixador", icon: "🌟" }]
-      : []),
     { href: "/perfil", label: "Perfil", icon: "👤" },
   ];
 
@@ -67,7 +64,7 @@ export function AppShell({ profile, children }: AppShellProps) {
 
       <main className="flex-1 px-3 pt-4 min-[360px]:px-4 min-[360px]:pt-5">{children}</main>
 
-      <nav className="fixed bottom-0 left-1/2 z-40 w-full max-w-[var(--stage-max-w)] -translate-x-1/2 border-t border-white/10 bg-[#070611]/92 backdrop-blur-xl">
+      <nav className="fixed bottom-0 left-1/2 z-40 w-full max-w-[var(--stage-max-w)] -translate-x-1/2 border-t border-white/15 bg-[#070611]/35 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_28px_rgba(255,45,149,0.14)] backdrop-blur-md">
         <div className="flex items-center justify-around px-1.5 py-2 min-[360px]:px-2">
           {navItems.map((item) => {
             const active =
@@ -76,14 +73,18 @@ export function AppShell({ profile, children }: AppShellProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-[10px] font-semibold transition min-[360px]:px-3 min-[360px]:text-[11px] ${
+                className={`flex flex-col items-center gap-0.5 rounded-2xl px-3 py-1.5 text-[10px] font-semibold transition min-[360px]:px-4 min-[360px]:text-[11px] ${
                   active
-                    ? "bg-[#ff2d95]/20 text-[#ff2d95]"
-                    : "text-white/65 hover:text-white"
+                    ? "bg-[#ff2d95]/28 text-white shadow-[0_0_18px_rgba(255,45,149,0.38)] ring-1 ring-[#ff2d95]/60"
+                    : "text-white/80 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <span className="text-base leading-none">{item.icon}</span>
-                <span className="whitespace-nowrap">{item.label}</span>
+                <span className="text-base leading-none drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
+                  {item.icon}
+                </span>
+                <span className="whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
+                  {item.label}
+                </span>
               </Link>
             );
           })}

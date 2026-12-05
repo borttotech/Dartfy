@@ -193,12 +193,48 @@ export function EmbaixadorPanel({ estabelecimentos }: { estabelecimentos: Estabe
             />
           </div>
 
+          {/* Cortesia inicial já integrada ao cadastro do Parceiro */}
+          <div className="space-y-3 border-t border-white/10 pt-3.5">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#00f5a0]">
+              Cortesia Inicial do Parceiro (opcional)
+            </p>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-white/85">
+                Descrição da Cortesia
+              </label>
+              <input
+                name="cortesia_descricao"
+                placeholder="Ex: 1 Chopp 400ml ou 1 Caipirinha da casa"
+                className="input-neon"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-white/85">Condição</label>
+              <input
+                name="cortesia_condicao"
+                placeholder="Ex: Válido mediante QR Code Dartfy no evento pago"
+                className="input-neon"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-white/85">
+                Foto da Cortesia
+              </label>
+              <input
+                name="cortesia_foto"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="input-neon text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#00f5a0]/20 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-[#00f5a0]"
+              />
+            </div>
+          </div>
+
           <button
             type="submit"
             disabled={isPending}
             className="btn-neon-pink w-full rounded-2xl py-3.5 text-sm disabled:opacity-60"
           >
-            {isPending ? "Cadastrando..." : "Salvar Estabelecimento"}
+            {isPending ? "Cadastrando..." : "Salvar Parceiro e Cortesia"}
           </button>
         </form>
       ) : (

@@ -1,0 +1,34 @@
+Passo 1: Importar o projeto no Netlify
+Acesse: app.netlify.com e faça login.
+Na tela inicial (Team overview), clique no botão "Add new site" ➔ "Import an existing project".
+Escolha o provedor GitHub (se pedir autorização, autorize o Netlify a acessar sua conta).
+Na lista de repositórios, selecione borttotech/Dartfy.
+Passo 2: Configuração de Build
+
+O Netlify lerá automaticamente o arquivo netlify.toml que já configuramos no projeto:
+
+Build command: npm run build (já virá preenchido)
+Publish directory: .next (já virá preenchido)
+Passo 3: Adicionar as Variáveis de Ambiente
+
+Antes de clicar no botão de Deploy, role até a seção "Environment variables" (ou clique em Add environment variables) e cadastre as seguintes variáveis:
+
+Key (Nome da Variável)	Value (Valor)
+NEXT_PUBLIC_SUPABASE_URL	https://kgupwoprlfesqpdpamme.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY	sb_publishable_OjMvjyLTjS9HFvCJ5xc6ag_xVspWq58
+SUPABASE_SECRET_KEY	(Sua chave service_role do Supabase)
+NEXT_PUBLIC_SITE_URL	https://dartfy.netlify.app (ou deixe em branco por enquanto)
+Passo 4: Fazer o Deploy
+Clique em "Deploy Dartfy".
+O Netlify iniciará a compilação (leva cerca de 1 a 2 minutos).
+Assim que terminar, ele exibirá o status "Published" com um link público (exemplo: https://dartfy-xyz.netlify.app).
+Passo 5: Ajuste final de URLs no Supabase Auth
+
+Assim que o Netlify gerar a URL do seu site no ar:
+
+No painel do Supabase, vá em Authentication ➔ URL Configuration.
+No campo Site URL, coloque a URL do Netlify (ex: https://dartfy-xyz.netlify.app).
+Em Redirect URLs, adicione:
+https://dartfy-xyz.netlify.app/**
+http://localhost:3000/**
+Clique em Save.
