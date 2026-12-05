@@ -3,6 +3,7 @@ import { requireProfile } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured } from "@/lib/supabase/env";
+import { isEventoExpirado, syncEventosExpirados } from "@/lib/eventos-expiracao";
 import { AppShell } from "@/components/layout/AppShell";
 import { EditEventoClient } from "./EditEventoClient";
 
@@ -13,16 +14,17 @@ interface EditarEventoPageProps {
 export default async function EditarEventoPage({ params }: EditarEventoPageProps) {
   const { id } = await params;
   const profile = await requireProfile();
+  await syncEventosExpirados();
   const db = isSupabaseAdminConfigured ? createAdminClient() : await createServerSupabaseClient();
 
   const { data: evento } = await db
     .from("eventos")
-    .select("id, host_id, estabelecimento_id, data, hora, pago")
+    .select("id, host_id, estabelecimento_id, data, hora, pago, feito")
     .eq("id", id)
     .maybeSingle();
 
   if (!evento) notFound();
-  if (evento.host_id !== profile.id || evento.pago) {
+  if (evento.host_id !== profile.id || evento.pago || evento.feito || isEventoExpirado(evento.data)) {
     redirect(`/eventos/${id}`);
   }
 

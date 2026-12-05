@@ -5,6 +5,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { AppShell } from "@/components/layout/AppShell";
 import { InviteAcceptCard } from "@/components/eventos/InviteAcceptCard";
+import { isEventoExpirado, syncEventosExpirados } from "@/lib/eventos-expiracao";
 import { formatEventDate, formatEventTime } from "@/lib/format";
 import type { PublicInviteData } from "@/lib/types";
 
@@ -21,13 +22,20 @@ export default async function ConvitePage({ searchParams }: ConvitePageProps) {
     redirect("/");
   }
 
+  await syncEventosExpirados();
   const profile = await getCurrentProfile();
   let inviteData: PublicInviteData | null = null;
 
   if (isSupabaseConfigured) {
     const supabase = await createServerSupabaseClient();
     const { data } = await supabase.rpc("get_evento_por_codigo", { p_code: inviteCode });
-    if (data) inviteData = data as PublicInviteData;
+    if (data) {
+      const parsed = data as PublicInviteData;
+      inviteData = {
+        ...parsed,
+        feito: Boolean(parsed.feito) || isEventoExpirado(parsed.data),
+      };
+    }
   }
 
   if (!inviteData) {
@@ -92,12 +100,18 @@ export default async function ConvitePage({ searchParams }: ConvitePageProps) {
             <span>{inviteData.cortesias.length} cortesia(s) no local</span>
           </div>
 
-          <Link
-            href={`/entrar?Invitation=${inviteData.invite_code}`}
-            className="btn-neon-pink mt-5 flex w-full items-center justify-center rounded-2xl px-4 py-4 text-sm"
-          >
-            Entrar com WhatsApp para Aceitar
-          </Link>
+          {inviteData.feito ? (
+            <div className="mt-5 rounded-2xl border border-rose-500/40 bg-rose-500/15 p-3.5 text-center text-xs text-rose-200">
+              Este evento já aconteceu e o link de convite foi desabilitado.
+            </div>
+          ) : (
+            <Link
+              href={`/entrar?Invitation=${inviteData.invite_code}`}
+              className="btn-neon-pink mt-5 flex w-full items-center justify-center rounded-2xl px-4 py-4 text-sm"
+            >
+              Entrar com WhatsApp para Aceitar
+            </Link>
+          )}
         </div>
       </div>
     </main>

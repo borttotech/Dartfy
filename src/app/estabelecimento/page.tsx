@@ -2,11 +2,13 @@ import { requireEstabelecimentoProfile } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured } from "@/lib/supabase/env";
+import { syncEventosExpirados } from "@/lib/eventos-expiracao";
 import { AppShell } from "@/components/layout/AppShell";
 import { EstabelecimentoPanel } from "./EstabelecimentoPanel";
 
 export default async function EstabelecimentoPage() {
   const profile = await requireEstabelecimentoProfile();
+  await syncEventosExpirados();
   const db = isSupabaseAdminConfigured ? createAdminClient() : await createServerSupabaseClient();
 
   if (!profile.estabelecimento_id) {

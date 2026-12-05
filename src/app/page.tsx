@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
 import { SITE_TAGLINE } from "@/config/site";
 import { AppShell } from "@/components/layout/AppShell";
+import { syncEventosExpirados, isEventoExpirado } from "@/lib/eventos-expiracao";
 import { formatEventDate, formatEventTime } from "@/lib/format";
 
 interface HomePageProps {
@@ -75,6 +76,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   }
 
   // Usuário LOGADO -> Dashboard de Meus Meets
+  await syncEventosExpirados();
   const db = isSupabaseAdminConfigured
     ? createAdminClient()
     : isSupabaseConfigured
@@ -114,7 +116,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         data: ev.data as string,
         hora: ev.hora as string,
         pago: Boolean(ev.pago),
-        feito: Boolean(ev.feito),
+        feito: Boolean(ev.feito) || isEventoExpirado(ev.data as string),
         isHost: Boolean(p.is_host),
         qrUsado: Boolean(p.qr_usado),
         estabelecimentoNome: (est?.nome as string) ?? "Estabelecimento",
@@ -224,12 +226,18 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                     <div className="flex items-center gap-2">
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                          ev.pago
-                            ? "bg-[#00f5a0]/20 text-[#00f5a0]"
-                            : "bg-amber-400/20 text-amber-200"
+                          ev.feito
+                            ? "bg-white/15 text-white/75"
+                            : ev.pago
+                              ? "bg-[#00f5a0]/20 text-[#00f5a0]"
+                              : "bg-amber-400/20 text-amber-200"
                         }`}
                       >
-                        {ev.pago ? "PAGO · QR LIBERADO" : "LISTA ABERTA"}
+                        {ev.feito
+                          ? "ENCERRADO"
+                          : ev.pago
+                            ? "PAGO · QR LIBERADO"
+                            : "LISTA ABERTA"}
                       </span>
                       {ev.isHost && (
                         <span className="rounded-full bg-[#ff2d95]/20 px-2 py-0.5 text-[10px] font-bold text-[#ff2d95]">

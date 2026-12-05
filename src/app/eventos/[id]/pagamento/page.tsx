@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured } from "@/lib/supabase/env";
 import { isMercadoPagoConfigured } from "@/lib/mercadopago";
 import { calcularValorEvento } from "@/lib/pricing";
+import { isEventoExpirado, syncEventosExpirados } from "@/lib/eventos-expiracao";
 import { AppShell } from "@/components/layout/AppShell";
 import { PagamentoPixClient } from "./PagamentoPixClient";
 
@@ -15,6 +16,7 @@ interface PagamentoPageProps {
 export default async function PagamentoPage({ params }: PagamentoPageProps) {
   const { id } = await params;
   const profile = await requireProfile();
+  await syncEventosExpirados();
   const db = isSupabaseAdminConfigured ? createAdminClient() : await createServerSupabaseClient();
 
   const { data: evento } = await db
@@ -23,7 +25,9 @@ export default async function PagamentoPage({ params }: PagamentoPageProps) {
       `
       id,
       host_id,
+      data,
       pago,
+      feito,
       pix_copia_cola,
       pix_qr_base64,
       estabelecimento:estabelecimentos (nome)
@@ -33,7 +37,9 @@ export default async function PagamentoPage({ params }: PagamentoPageProps) {
     .maybeSingle();
 
   if (!evento) notFound();
-  if (evento.host_id !== profile.id) redirect(`/eventos/${id}`);
+  if (evento.host_id !== profile.id || evento.feito || isEventoExpirado(evento.data)) {
+    redirect(`/eventos/${id}`);
+  }
   if (evento.pago) redirect(`/eventos/${id}/qrcode`);
 
   const { count } = await db

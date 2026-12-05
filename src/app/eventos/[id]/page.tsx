@@ -4,6 +4,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured } from "@/lib/supabase/env";
 import { calcularValorEvento } from "@/lib/pricing";
+import { isEventoExpirado, syncEventosExpirados } from "@/lib/eventos-expiracao";
 import { AppShell } from "@/components/layout/AppShell";
 import { EventoDetailClient } from "./EventoDetailClient";
 import type { Cortesia, Estabelecimento } from "@/lib/types";
@@ -15,6 +16,7 @@ interface EventoPageProps {
 export default async function EventoPage({ params }: EventoPageProps) {
   const { id } = await params;
   const profile = await requireProfile();
+  await syncEventosExpirados();
   const db = isSupabaseAdminConfigured ? createAdminClient() : await createServerSupabaseClient();
 
   const { data: evento } = await db
@@ -87,6 +89,7 @@ export default async function EventoPage({ params }: EventoPageProps) {
           hora: evento.hora,
           invite_code: evento.invite_code,
           pago: Boolean(evento.pago),
+          feito: Boolean(evento.feito) || isEventoExpirado(evento.data),
           nota: evento.nota,
         }}
         estabelecimento={estRaw as Estabelecimento & { cortesias: Cortesia[] }}

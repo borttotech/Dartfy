@@ -72,7 +72,11 @@ export function InviteAcceptCard({ invite, currentUserId }: InviteAcceptCardProp
         )}
 
         <div className="mt-5">
-          {alreadyConfirmed ? (
+          {invite.feito ? (
+            <div className="rounded-2xl border border-rose-500/40 bg-rose-500/15 p-3.5 text-center text-xs text-rose-200">
+              Este evento já aconteceu e o link de convite foi desabilitado.
+            </div>
+          ) : alreadyConfirmed ? (
             <Link
               href={`/eventos/${invite.id}`}
               className="btn-neon-cyan flex w-full items-center justify-center rounded-2xl px-4 py-3.5 text-sm"

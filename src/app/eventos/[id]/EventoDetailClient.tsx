@@ -25,6 +25,7 @@ interface EventoDetailClientProps {
     hora: string;
     invite_code: string;
     pago: boolean;
+    feito: boolean;
     nota: number | null;
   };
   estabelecimento: Estabelecimento & { cortesias?: Cortesia[] };
@@ -75,12 +76,18 @@ export function EventoDetailClient({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span
             className={`rounded-full px-3 py-1 text-xs font-bold ${
-              evento.pago
-                ? "bg-[#00f5a0]/20 text-[#00f5a0]"
-                : "bg-amber-400/20 text-amber-200"
+              evento.feito
+                ? "bg-white/15 text-white/80"
+                : evento.pago
+                  ? "bg-[#00f5a0]/20 text-[#00f5a0]"
+                  : "bg-amber-400/20 text-amber-200"
             }`}
           >
-            {evento.pago ? "PAGO · LISTA FECHADA" : "AGUARDANDO CONFIRMAÇÕES"}
+            {evento.feito
+              ? "EVENTO ENCERRADO · CONVITE DESABILITADO"
+              : evento.pago
+                ? "PAGO · LISTA FECHADA"
+                : "AGUARDANDO CONFIRMAÇÕES"}
           </span>
           <span className="text-xs font-bold text-[#00e5ff]">
             {formatEventDate(evento.data)} · {formatEventTime(evento.hora)}
@@ -106,8 +113,15 @@ export function EventoDetailClient({
           </div>
         </div>
 
-        {/* Ações pré-pagamento (Host) — cada processo em sua página */}
-        {!evento.pago && isHost && (
+        {/* Aviso de evento encerrado (data atual > data do evento) */}
+        {evento.feito && (
+          <div className="mt-4 rounded-2xl border border-white/15 bg-black/35 p-3.5 text-xs text-white/75">
+            Este evento já passou e foi marcado como concluído. O link de convite foi desabilitado.
+          </div>
+        )}
+
+        {/* Ações pré-pagamento (Host) — desabilitadas quando evento.feito === true */}
+        {!evento.feito && !evento.pago && isHost && (
           <div className="mt-5 space-y-2.5">
             <div className="rounded-2xl border border-white/10 bg-black/35 p-3">
               <p className="text-[11px] font-semibold text-[#00e5ff]">LINK DE CONVITE ATIVO</p>

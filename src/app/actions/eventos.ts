@@ -10,6 +10,7 @@ import { buildInvitationLink, formatEventDate, formatEventTime } from "@/lib/for
 import { calcularValorEvento } from "@/lib/pricing";
 import { createPixCharge, isMercadoPagoConfigured } from "@/lib/mercadopago";
 import { generateQrDataUrl } from "@/lib/qr";
+import { isEventoExpirado, syncEventosExpirados } from "@/lib/eventos-expiracao";
 import { sendWhatsAppMessage, type WhatsAppSendResult } from "@/lib/whatsapp";
 
 const INVITE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -107,7 +108,19 @@ export async function editEventoAction(input: {
   | { ok: false; error: string }
 > {
   const profile = await requireProfile();
+  await syncEventosExpirados();
   const supabase = await createServerSupabaseClient();
+  const db = isSupabaseAdminConfigured ? createAdminClient() : supabase;
+
+  const { data: evCheck } = await db
+    .from("eventos")
+    .select("data, feito")
+    .eq("id", input.eventoId)
+    .maybeSingle();
+
+  if (evCheck && (evCheck.feito || isEventoExpirado(evCheck.data))) {
+    return { ok: false, error: "Este evento já passou e foi encerrado." };
+  }
 
   const { data, error } = await supabase.rpc("editar_evento", {
     p_evento_id: input.eventoId,
@@ -149,13 +162,39 @@ export async function acceptInviteAction(
   inviteCode: string,
 ): Promise<{ ok: true; eventoId: string; alreadyConfirmed: boolean } | { ok: false; error: string }> {
   await requireProfile();
+  await syncEventosExpirados();
   const supabase = await createServerSupabaseClient();
+
+  if (isSupabaseAdminConfigured) {
+    const admin = createAdminClient();
+    const { data: ev } = await admin
+      .from("eventos")
+      .select("id, data, feito")
+      .ilike("invite_code", inviteCode.trim())
+      .maybeSingle();
+
+    if (ev && (ev.feito || isEventoExpirado(ev.data))) {
+      if (!ev.feito) {
+        await admin.from("eventos").update({ feito: true }).eq("id", ev.id);
+      }
+      return {
+        ok: false,
+        error: "Este evento já aconteceu e o link de convite foi desabilitado.",
+      };
+    }
+  }
 
   const { data, error } = await supabase.rpc("aceitar_convite", {
     p_code: inviteCode.trim().toUpperCase(),
   });
 
   if (error || !data?.ok) {
+    if (data?.error === "EVENTO_EXPIRADO") {
+      return {
+        ok: false,
+        error: "Este evento já aconteceu e o link de convite foi desabilitado.",
+      };
+    }
     if (data?.error === "EVENTO_JA_PAGO") {
       return { ok: false, error: "Este evento já foi pago e a lista está fechada." };
     }
@@ -190,12 +229,18 @@ export async function generatePixAction(eventoId: string): Promise<
 
   const { data: evento } = await db
     .from("eventos")
-    .select("id, host_id, pago, estabelecimento:estabelecimentos(nome)")
+    .select("id, host_id, data, pago, feito, estabelecimento:estabelecimentos(nome)")
     .eq("id", eventoId)
     .maybeSingle();
 
   if (!evento || evento.host_id !== profile.id) {
     return { ok: false, error: "Apenas o organizador (Host) pode gerar o Pix do evento." };
+  }
+  if (evento.feito || isEventoExpirado(evento.data)) {
+    if (!evento.feito) {
+      await db.from("eventos").update({ feito: true }).eq("id", eventoId);
+    }
+    return { ok: false, error: "Este evento já passou e foi encerrado." };
   }
   if (evento.pago) {
     return { ok: false, error: "Este evento já está pago!" };
