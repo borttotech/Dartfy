@@ -3,8 +3,38 @@
 import { revalidatePath } from "next/cache";
 import { requireEmbaixadorProfile } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { isSupabaseAdminConfigured } from "@/lib/supabase/env";
 import { normalizeWhatsApp } from "@/lib/format";
 import type { EstabelecimentoTipo } from "@/lib/types";
+
+async function uploadPublicImage(bucket: "logos" | "cortesias", filePath: string, file: File) {
+  const storageClient = isSupabaseAdminConfigured
+    ? createAdminClient()
+    : await createServerSupabaseClient();
+
+  if (isSupabaseAdminConfigured) {
+    // Garante que o bucket exista automaticamente (evita "Bucket not found")
+    await storageClient.storage
+      .createBucket(bucket, {
+        public: true,
+        fileSizeLimit: 5 * 1024 * 1024,
+        allowedMimeTypes: ["image/jpeg", "image/png", "image/webp"],
+      })
+      .catch(() => undefined);
+  }
+
+  const { error: upErr } = await storageClient.storage
+    .from(bucket)
+    .upload(filePath, file, { upsert: true, contentType: file.type || "image/jpeg" });
+
+  if (upErr) {
+    return { ok: false as const, error: upErr.message };
+  }
+
+  const { data: pub } = storageClient.storage.from(bucket).getPublicUrl(filePath);
+  return { ok: true as const, publicUrl: pub.publicUrl };
+}
 
 export async function createEstabelecimentoAction(
   formData: FormData,
@@ -45,17 +75,14 @@ export async function createEstabelecimentoAction(
     const safeExt = ["jpg", "jpeg", "png", "webp"].includes(ext) ? ext : "png";
     const filePath = `${profile.id}/logo-${Date.now()}.${safeExt}`;
 
-    const { error: upErr } = await supabase.storage
-      .from("logos")
-      .upload(filePath, logoFile, { upsert: true, contentType: logoFile.type || "image/png" });
-
-    if (upErr) {
-      return { ok: false, error: `Erro ao enviar logo: ${upErr.message}` };
+    const uploaded = await uploadPublicImage("logos", filePath, logoFile);
+    if (!uploaded.ok) {
+      return { ok: false, error: `Erro ao enviar logo: ${uploaded.error}` };
     }
-
-    const { data: pub } = supabase.storage.from("logos").getPublicUrl(filePath);
-    logoUrl = pub.publicUrl;
+    logoUrl = uploaded.publicUrl;
   }
+
+  const db = isSupabaseAdminConfigured ? createAdminClient() : supabase;
 
   const insertPayload: Record<string, unknown> = {
     nome,
@@ -74,11 +101,23 @@ export async function createEstabelecimentoAction(
     insertPayload.logo_url = logoUrl;
   }
 
-  const { data, error } = await supabase
+  let { data, error } = await db
     .from("estabelecimentos")
     .insert(insertPayload)
     .select("id")
     .single();
+
+  // Fallback se a coluna logo_url ainda não tiver sido criada pela migration incremental
+  if (error && logoUrl && error.message.toLowerCase().includes("logo_url")) {
+    delete insertPayload.logo_url;
+    const retry = await db
+      .from("estabelecimentos")
+      .insert(insertPayload)
+      .select("id")
+      .single();
+    data = retry.data;
+    error = retry.error;
+  }
 
   if (error || !data) {
     return { ok: false, error: error?.message ?? "Erro ao cadastrar estabelecimento." };
@@ -94,19 +133,13 @@ export async function createEstabelecimentoAction(
       const ext = cortesiaFoto.name.split(".").pop()?.toLowerCase() || "jpg";
       const safeExt = ["jpg", "jpeg", "png", "webp"].includes(ext) ? ext : "jpg";
       const filePath = `${data.id}/cortesia-${Date.now()}.${safeExt}`;
-      const { error: cUpErr } = await supabase.storage
-        .from("cortesias")
-        .upload(filePath, cortesiaFoto, {
-          upsert: true,
-          contentType: cortesiaFoto.type || "image/jpeg",
-        });
-      if (!cUpErr) {
-        const { data: cPub } = supabase.storage.from("cortesias").getPublicUrl(filePath);
-        cortesiaFotoUrl = cPub.publicUrl;
+      const uploaded = await uploadPublicImage("cortesias", filePath, cortesiaFoto);
+      if (uploaded.ok) {
+        cortesiaFotoUrl = uploaded.publicUrl;
       }
     }
 
-    await supabase.from("cortesias").insert({
+    await db.from("cortesias").insert({
       estabelecimento_id: data.id,
       descricao: cortesiaDescricao,
       condicao: cortesiaCondicao,
@@ -143,19 +176,15 @@ export async function createCortesiaAction(
     const safeExt = ["jpg", "jpeg", "png", "webp"].includes(ext) ? ext : "jpg";
     const filePath = `${estabelecimentoId}/cortesia-${Date.now()}.${safeExt}`;
 
-    const { error: upErr } = await supabase.storage
-      .from("cortesias")
-      .upload(filePath, fotoFile, { upsert: true, contentType: fotoFile.type || "image/jpeg" });
-
-    if (upErr) {
-      return { ok: false, error: `Erro ao enviar foto: ${upErr.message}` };
+    const uploaded = await uploadPublicImage("cortesias", filePath, fotoFile);
+    if (!uploaded.ok) {
+      return { ok: false, error: `Erro ao enviar foto: ${uploaded.error}` };
     }
-
-    const { data: pub } = supabase.storage.from("cortesias").getPublicUrl(filePath);
-    fotoUrl = pub.publicUrl;
+    fotoUrl = uploaded.publicUrl;
   }
 
-  const { error } = await supabase.from("cortesias").insert({
+  const db = isSupabaseAdminConfigured ? createAdminClient() : supabase;
+  const { error } = await db.from("cortesias").insert({
     estabelecimento_id: estabelecimentoId,
     descricao,
     condicao,
